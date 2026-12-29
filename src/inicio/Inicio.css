@@ -1,21 +1,24 @@
 .inicio {
   display: grid;
-  grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   column-gap: clamp(24px, 4vw, 64px);
   row-gap: 32px;
-  min-height: calc(100dvh - 78px);
-  padding: 20px var(--margem) max(32px, env(safe-area-inset-bottom));
+  min-height: calc(100dvh - 112px);
+  /* Céu: o canvas da casa é transparente e deixa este fundo aparecer */
+  background: linear-gradient(180deg, var(--ceu-alto) 0%, var(--ceu-baixo) 78%, #e9f7ff 100%);
+  overflow: hidden;
+  padding: 20px var(--lateral) max(32px, env(safe-area-inset-bottom));
 }
 
 .inicio-texto {
   grid-column: 1;
   grid-row: 1;
-  padding-top: clamp(8px, 4vh, 48px);
+  padding-top: clamp(8px, 2.5vh, 32px);
 }
 
 .inicio-titulo {
-  font-size: clamp(2.25rem, 4.4vw, 3.75rem);
+  font-size: clamp(2.125rem, 3.7vw, 3.375rem);
   font-weight: 700;
   font-stretch: 125%;
   line-height: 1.03;
@@ -26,7 +29,7 @@
 .inicio-apoio {
   max-width: 44ch;
   margin-top: 20px;
-  color: var(--tinta-suave);
+  color: var(--tinta);
   font-size: 1.0625rem;
   text-wrap: pretty;
 }
@@ -38,7 +41,7 @@
   grid-template-rows: minmax(0, 1fr) auto;
   gap: 8px;
   min-height: 440px;
-  height: min(calc(100dvh - 126px), 820px);
+  height: min(calc(100dvh - 160px), 860px);
 }
 
 /* O canvas preenche esta área sem empurrar o layout */
@@ -48,13 +51,30 @@
   min-height: 0;
 }
 
+/* O canvas é maior que o palco e avança por baixo do texto e até as bordas do céu.
+   A câmera enquadra o cenário inteiro, então quanto maior o canvas, maior a casa, sem cortar nada. */
 .inicio-cena > .casa-canvas {
   position: absolute;
-  inset: 0;
+  top: -20px;
+  left: -22%;
+  /* Um canvas não estica só com as bordas; precisa de largura e altura declaradas */
+  width: calc(122% + var(--margem));
+  height: calc(100% + 64px);
+}
+
+.inicio-texto,
+.inicio-controles,
+.inicio-dica {
+  position: relative;
+  z-index: 1;
 }
 
 .inicio-dica {
-  color: var(--tinta-suave);
+  pointer-events: none;
+}
+
+.inicio-dica {
+  color: var(--tinta);
   font-size: 0.875rem;
   text-align: center;
 }
@@ -71,8 +91,8 @@
   min-height: 13.5rem;
   padding: 18px 20px;
   background: var(--papel-claro);
-  border: 1px solid var(--linha);
   border-radius: var(--raio-m);
+  box-shadow: 0 10px 30px rgb(14 27 77 / 0.12);
 }
 
 .circuito-conteudo {
@@ -131,7 +151,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 900px) {
+/* Abaixo desta largura a casa ganha a linha inteira, para não ficar pequena numa coluna estreita */
+@media (max-width: 1100px) {
   .inicio {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
@@ -152,7 +173,14 @@
 
   .inicio-palco {
     min-height: 0;
-    height: min(96vw, 58dvh);
+    height: min(100vw, 62dvh);
+  }
+
+  .inicio-cena > .casa-canvas {
+    top: -16px;
+    left: calc(-1 * var(--margem));
+    width: calc(100% + 2 * var(--margem));
+    height: calc(100% + 32px);
   }
 
   .circuito {
@@ -163,5 +191,19 @@
 @media (prefers-reduced-motion: reduce) {
   .circuito-conteudo {
     animation: none;
+  }
+}
+
+.inicio-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+@media (max-width: 480px) {
+  .inicio-acoes .botao {
+    flex: 1 1 auto;
+    padding: 0 16px;
   }
 }

@@ -1,12 +1,13 @@
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useCallback, useRef, useState, type CSSProperties } from 'react'
 import { CasaCanvas } from '../casa/CasaCanvas.tsx'
 import { CIRCUITOS, TODOS_OS_CIRCUITOS, resumoDosPontos, type CircuitoId } from '../casa/circuitos.ts'
 import { PainelDisjuntores } from './PainelDisjuntores.tsx'
 import './Inicio.css'
 
-gsap.registerPlugin(useGSAP)
+gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 export function Inicio() {
   const raiz = useRef<HTMLElement>(null)
@@ -26,6 +27,7 @@ export function Inicio() {
           .from('.inicio-palco', { autoAlpha: 0, duration: 0.7 }, 0)
           .from('.inicio-titulo', { autoAlpha: 0, y: 18, duration: 0.7 }, 0)
           .from('.inicio-apoio', { autoAlpha: 0, y: 10, duration: 0.6 }, 0.09)
+          .from('.inicio-acoes', { autoAlpha: 0, y: 8, duration: 0.55 }, 0.14)
           .from('.inicio-controles', { autoAlpha: 0, y: 6, duration: 0.55 }, 0.16)
           .call(() => setAberta(true), undefined, 0.5)
       })
@@ -33,6 +35,15 @@ export function Inicio() {
       mm.add('(prefers-reduced-motion: reduce)', () => {
         gsap.from('.inicio-palco, .inicio-texto, .inicio-controles', { autoAlpha: 0, duration: 0.3 })
         setAberta(true)
+      })
+
+      // Ao rolar para fora do topo, o texto fica para trás mais devagar que a casa
+      mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1101px)', () => {
+        gsap.to('.inicio-texto', {
+          yPercent: 22,
+          ease: 'none',
+          scrollTrigger: { trigger: raiz.current, start: 'top top', end: 'bottom top', scrub: true },
+        })
       })
     },
     { scope: raiz },
@@ -78,6 +89,14 @@ export function Inicio() {
           A Ampera vende o material elétrico da casa inteira. Ligue os disjuntores e acompanhe cada circuito até a
           lâmpada, o interruptor e a tomada.
         </p>
+        <div className="inicio-acoes">
+          <a className="botao botao-principal" href="#produtos">
+            Ver os produtos
+          </a>
+          <a className="botao botao-claro" href="#kits">
+            Kits prontos
+          </a>
+        </div>
       </div>
 
       <div className="inicio-palco">

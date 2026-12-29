@@ -3,7 +3,7 @@
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: clamp(24px, 4vw, 64px);
   align-items: start;
-  padding: 24px var(--margem) clamp(48px, 7vw, 88px);
+  padding: 24px var(--lateral) clamp(48px, 7vw, 88px);
 }
 
 .detalhes-palco {
@@ -17,9 +17,8 @@
   position: relative;
   height: min(calc(100dvh - 230px), 620px);
   min-height: 340px;
-  border: 1px solid var(--linha);
   border-radius: var(--raio-g);
-  background: var(--papel-claro);
+  background: var(--tom, var(--papel-claro));
   overflow: hidden;
 }
 
@@ -82,7 +81,8 @@
 }
 
 .alternador button[aria-pressed='true'] {
-  background: var(--papel-claro);
+  background: var(--marca);
+  color: #fff;
 }
 
 .alternador button:active {
@@ -197,7 +197,7 @@
 }
 
 .parecidos {
-  padding: 0 var(--margem) clamp(56px, 8vw, 96px);
+  padding: 0 var(--lateral) clamp(56px, 8vw, 96px);
 }
 
 .parecidos .catalogo-grade {
@@ -231,4 +231,11 @@
   .alternador button:active {
     transform: none;
   }
+}
+
+.detalhes-condicoes {
+  margin-top: -6px;
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+  text-wrap: pretty;
 }

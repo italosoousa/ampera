@@ -5,7 +5,14 @@ import { Link, useParams } from 'react-router-dom'
 import { useCarrinho } from '../carrinho/contexto.ts'
 import { Quantidade } from '../componentes/Quantidade.tsx'
 import { CartaoProduto } from '../produtos/CartaoProduto.tsx'
-import { CATEGORIAS, PRODUTOS, buscarProduto, formatarPreco, type Produto } from '../produtos/produtos.ts'
+import {
+  CATEGORIAS,
+  PRODUTOS,
+  buscarProduto,
+  formatarPreco,
+  parcelamento,
+  type Produto,
+} from '../produtos/produtos.ts'
 import { VisualizadorProduto, type Vista } from '../produtos/VisualizadorProduto.tsx'
 import { NaoEncontrada } from './NaoEncontrada.tsx'
 import './PaginaProduto.css'
@@ -74,7 +81,7 @@ function Detalhes({ produto }: { produto: Produto }) {
     <div ref={raiz}>
       <article className="detalhes">
         <div className="detalhes-palco">
-          <div className="detalhes-cena">
+          <div className="detalhes-cena" data-categoria={produto.categoria}>
             <VisualizadorProduto
               modelo={produto.modelo}
               vista={vista}
@@ -115,6 +122,10 @@ function Detalhes({ produto }: { produto: Produto }) {
             <p className="detalhes-preco">
               {formatarPreco(produto.preco)}
               <span className="detalhes-unidade">por {produto.unidade}</span>
+            </p>
+            <p className="detalhes-condicoes">
+              {parcelamento(produto.preco) ?? 'À vista no cartão'}, ou 5% de desconto no Pix. Retire em 2 horas na
+              loja.
             </p>
 
             <div className="detalhes-acoes">

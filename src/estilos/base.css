@@ -43,7 +43,7 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--neutro);
+  outline: 3px solid var(--tinta);
   outline-offset: 3px;
 }
 
@@ -63,8 +63,8 @@ a {
   justify-content: center;
   min-height: 52px;
   padding: 0 24px;
-  border: 1px solid var(--tinta);
-  border-radius: var(--raio-m);
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
   background: transparent;
   color: var(--tinta);
   font-weight: 700;
@@ -79,8 +79,21 @@ a {
 }
 
 .botao-principal {
-  background: var(--tinta);
-  color: var(--papel-claro);
+  border-color: var(--energia);
+  background: var(--energia);
+  color: var(--tinta);
+}
+
+.botao-azul {
+  border-color: var(--marca);
+  background: var(--marca);
+  color: #fff;
+}
+
+.botao-claro {
+  border-color: #fff;
+  background: #fff;
+  color: var(--tinta);
 }
 
 .botao:active {
@@ -89,7 +102,13 @@ a {
 
 @media (hover: hover) and (pointer: fine) {
   .botao-principal:hover {
-    background: #1f3352;
+    background: var(--energia-escura);
+    border-color: var(--energia-escura);
+  }
+
+  .botao-azul:hover {
+    background: var(--marca-escura);
+    border-color: var(--marca-escura);
   }
 }
 
@@ -111,4 +130,49 @@ html:has(dialog[open]) {
 /* Guarda a altura da tela enquanto a página carrega, para o rodapé não pular */
 .carregando {
   min-height: 100dvh;
+}
+
+/* Cada categoria tem um tom de fundo, usado atrás do produto em 3D */
+[data-categoria='cabos'] {
+  --tom: #ffe7df;
+  --tom-vivo: var(--coral);
+}
+
+[data-categoria='tomadas'] {
+  --tom: #dfeaff;
+  --tom-vivo: var(--neutro);
+}
+
+[data-categoria='protecao'] {
+  --tom: #d9f7e7;
+  --tom-vivo: var(--terra);
+}
+
+[data-categoria='iluminacao'] {
+  --tom: #fff1c2;
+  --tom-vivo: var(--ambar);
+}
+
+/* Título e apoio das seções da loja */
+.secao-titulo {
+  font-size: clamp(1.875rem, 3.6vw, 3rem);
+  font-weight: 700;
+  font-stretch: 125%;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.secao-apoio {
+  max-width: 52ch;
+  margin-top: 14px;
+  font-size: 1.0625rem;
+  text-wrap: pretty;
+}
+
+/* Em fundo azul ou escuro, o contorno de foco passa a amarelo para continuar visível */
+.cabecalho :focus-visible,
+.rodape :focus-visible,
+.quadro :focus-visible {
+  outline-color: var(--energia);
 }

@@ -260,3 +260,74 @@ export function formatarPreco(centavos: number): string {
 export function buscarProduto(id: string | undefined): Produto | undefined {
   return PRODUTOS.find((p) => p.id === id)
 }
+
+/** Destaques de venda: selo no cartão e, nas ofertas, o preço antigo (em centavos). */
+export const DESTAQUES: Record<string, { selo: string; de?: number }> = {
+  'cabo-flexivel-2-5-mm': { selo: 'Mais vendido' },
+  'tomada-2p-t-10-a': { selo: 'Oferta', de: 1890 },
+  'lampada-led-9-w': { selo: 'Oferta', de: 1290 },
+  'interruptor-diferencial-40-a': { selo: 'Novo' },
+  'quadro-de-distribuicao-12-disjuntores': { selo: 'Oferta', de: 13990 },
+}
+
+/** Texto do parcelamento, para compras a partir de R$ 100. */
+export function parcelamento(preco: number): string | null {
+  if (preco < 10000) return null
+  return `ou 10x de ${formatarPreco(Math.round(preco / 10))} sem juros`
+}
+
+export interface Kit {
+  id: string
+  nome: string
+  resumo: string
+  categoria: CategoriaId
+  /** Produto que aparece em 3D no cartão do kit. */
+  destaque: string
+  itens: { id: string; quantidade: number }[]
+}
+
+/** Combinações prontas: tudo o que um circuito precisa, na quantidade certa. */
+export const KITS: Kit[] = [
+  {
+    id: 'kit-tomadas',
+    nome: 'Circuito de tomadas',
+    resumo: 'Para a sala ou o quarto: seis tomadas ligadas num disjuntor só delas.',
+    categoria: 'tomadas',
+    destaque: 'tomada-2p-t-10-a',
+    itens: [
+      { id: 'cabo-flexivel-2-5-mm', quantidade: 1 },
+      { id: 'eletroduto-corrugado-25-mm', quantidade: 1 },
+      { id: 'tomada-2p-t-10-a', quantidade: 6 },
+      { id: 'disjuntor-monopolar-16-a', quantidade: 1 },
+    ],
+  },
+  {
+    id: 'kit-iluminacao',
+    nome: 'Iluminação da casa',
+    resumo: 'Cabo, interruptores e lâmpadas para cinco cômodos.',
+    categoria: 'iluminacao',
+    destaque: 'lampada-led-9-w',
+    itens: [
+      { id: 'cabo-flexivel-1-5-mm', quantidade: 1 },
+      { id: 'eletroduto-corrugado-25-mm', quantidade: 1 },
+      { id: 'interruptor-simples-10-a', quantidade: 5 },
+      { id: 'lampada-led-9-w', quantidade: 5 },
+    ],
+  },
+  {
+    id: 'kit-chuveiro',
+    nome: 'Chuveiro seguro',
+    resumo: 'Circuito exclusivo de 220 V com proteção contra choque.',
+    categoria: 'protecao',
+    destaque: 'interruptor-diferencial-40-a',
+    itens: [
+      { id: 'cabo-flexivel-6-mm', quantidade: 1 },
+      { id: 'disjuntor-bipolar-40-a', quantidade: 1 },
+      { id: 'interruptor-diferencial-40-a', quantidade: 1 },
+    ],
+  },
+]
+
+export function precoDoKit(kit: Kit): number {
+  return kit.itens.reduce((soma, item) => soma + (buscarProduto(item.id)?.preco ?? 0) * item.quantidade, 0)
+}

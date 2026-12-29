@@ -1,27 +1,38 @@
 /* Identidade da Ampera.
-   As cores de destaque são as do código de cores dos fios: fase, neutro e terra. */
+   Azul elétrico e amarelo de energia na marca; as cores dos circuitos são as do código de cores dos fios. */
 :root {
-  --papel: #e8edf1;
-  --papel-claro: #f6f8fa;
-  --tinta: #14233b;
-  --tinta-suave: #4f5f78;
-  --linha: #c3cdd8;
+  --papel: #f3f6ff;
+  --papel-claro: #ffffff;
+  --tinta: #0e1b4d;
+  --tinta-suave: #4b5785;
+  --linha: #d3dbf3;
 
-  --fase: #d8362b;
-  --neutro: #2f7fd6;
-  --terra: #2e9e5b;
-  --ambar: #f2a900;
-  --violeta: #7a4fd6;
+  --marca: #1a3fe0;
+  --marca-escura: #1230b8;
+  --energia: #ffc81a;
+  --energia-escura: #f0b400;
+  --coral: #ff5a3c;
+  --ceu-alto: #5fb4ff;
+  --ceu-baixo: #d2ecff;
+
+  --fase: #ff4b3a;
+  --neutro: #1f6bff;
+  --terra: #12b76a;
+  --ambar: #ffb800;
+  --violeta: #8b5cf6;
 
   --fonte: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --raio-p: 6px;
-  --raio-m: 12px;
-  --raio-g: 20px;
+  --raio-p: 8px;
+  --raio-m: 14px;
+  --raio-g: 24px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-gaveta: cubic-bezier(0.32, 0.72, 0, 1);
 
   --margem: clamp(20px, 4vw, 56px);
+  --largura: 1320px;
+  /* Margem lateral das seções: cresce em telas muito largas para o conteúdo não esticar */
+  --lateral: max(var(--margem), calc((100% - var(--largura)) / 2));
 }

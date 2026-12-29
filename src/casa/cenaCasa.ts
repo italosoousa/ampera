@@ -10,6 +10,7 @@ import {
   type Face,
   type Ponto,
 } from './circuitos.ts'
+import { criarJardim, decorarCasa } from './jardim.ts'
 
 export interface OpcoesCasa {
   menosMovimento: boolean
@@ -29,9 +30,11 @@ export interface CasaApi {
   destruir: () => void
 }
 
-const TINTA = 0x14233b
+const TINTA = 0x0e1b4d
 const APAGADO = new THREE.Color(0xcfd6de)
 const LADOS_DO_TUBO = 6
+/** Raio da esfera, em torno do centro da casa, que contém todo o cenário. */
+const RAIO_DA_CENA = 9.7
 const VELOCIDADE_DO_PULSO = 3.2 // metros por segundo
 const INTERVALO_DOS_PULSOS = 4.5 // metros entre um pulso e o próximo
 
@@ -83,7 +86,7 @@ export function criarCasa(canvas: HTMLCanvasElement, opcoes: OpcoesCasa): CasaAp
   const cena = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200)
   const direcaoDaCamera = new THREE.Vector3(0.52, 0.56, 0.64).normalize()
-  const alvo = new THREE.Vector3(0, 0.7, 0)
+  const alvo = new THREE.Vector3(0, 0.9, 0)
   camera.position.copy(alvo).addScaledVector(direcaoDaCamera, 26)
 
   const controles = new OrbitControls(camera, canvas)
@@ -98,15 +101,15 @@ export function criarCasa(canvas: HTMLCanvasElement, opcoes: OpcoesCasa): CasaAp
   // No celular, arrastar para o lado gira a casa e arrastar para cima ou para baixo rola a página.
   canvas.style.touchAction = 'pan-y'
 
-  cena.add(new THREE.HemisphereLight(0xffffff, 0xb9c6d4, 1.25))
-  const sol = new THREE.DirectionalLight(0xffffff, 1.9)
+  cena.add(new THREE.HemisphereLight(0xffffff, 0x9fd68f, 1.2))
+  const sol = new THREE.DirectionalLight(0xfff4dc, 2.1)
   sol.position.set(7, 13, 6)
   sol.castShadow = true
-  sol.shadow.mapSize.set(1024, 1024)
-  sol.shadow.camera.left = -9
-  sol.shadow.camera.right = 9
-  sol.shadow.camera.top = 9
-  sol.shadow.camera.bottom = -9
+  sol.shadow.mapSize.set(2048, 2048)
+  sol.shadow.camera.left = -12
+  sol.shadow.camera.right = 12
+  sol.shadow.camera.top = 12
+  sol.shadow.camera.bottom = -12
   sol.shadow.camera.far = 40
   sol.shadow.bias = -0.0015
   cena.add(sol)
@@ -116,29 +119,23 @@ export function criarCasa(canvas: HTMLCanvasElement, opcoes: OpcoesCasa): CasaAp
 
   // ---------- Piso, paredes e móveis ----------
 
-  const sombraNoChao = new THREE.Mesh(
-    new THREE.PlaneGeometry(40, 40),
-    new THREE.ShadowMaterial({ opacity: 0.16 }),
-  )
-  sombraNoChao.rotation.x = -Math.PI / 2
-  sombraNoChao.position.y = -0.2
-  sombraNoChao.receiveShadow = true
-  casa.add(sombraNoChao)
+  const jardim = criarJardim(casa, menosMovimento)
 
   const laje = new THREE.Mesh(
     new THREE.BoxGeometry(10.5, 0.2, 7.5),
-    new THREE.MeshStandardMaterial({ color: 0xf7f9fb, roughness: 0.9 }),
+    new THREE.MeshStandardMaterial({ color: 0xfaf6ee, roughness: 0.9 }),
   )
   laje.position.y = -0.1
   laje.receiveShadow = true
   laje.castShadow = true
   casa.add(laje)
+  decorarCasa(casa, ALTURA_PAREDE)
 
   const materialDaParede = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     roughness: 0.8,
     transparent: true,
-    opacity: 0.22,
+    opacity: 0.2,
     depthWrite: false,
   })
   const materialDaAresta = new THREE.LineBasicMaterial({ color: TINTA, transparent: true, opacity: 0.62 })
@@ -173,30 +170,61 @@ export function criarCasa(canvas: HTMLCanvasElement, opcoes: OpcoesCasa): CasaAp
   parede(0, -3.5, 0, -0.5)
   parede(2.2, -3.5, 2.2, -0.5)
 
-  const materialDoMovel = new THREE.MeshStandardMaterial({ color: 0xc4cfdb, roughness: 0.85 })
-  const movel = (largura: number, altura: number, fundo: number, x: number, z: number, y = 0) => {
-    const malha = new THREE.Mesh(new THREE.BoxGeometry(largura, altura, fundo), materialDoMovel)
+  const materiaisDosMoveis = new Map<number, THREE.MeshStandardMaterial>()
+  const movel = (cor: number, largura: number, altura: number, fundo: number, x: number, z: number, y = 0) => {
+    let material = materiaisDosMoveis.get(cor)
+    if (!material) {
+      material = new THREE.MeshStandardMaterial({ color: cor, roughness: 0.8 })
+      materiaisDosMoveis.set(cor, material)
+    }
+    const malha = new THREE.Mesh(new THREE.BoxGeometry(largura, altura, fundo), material)
     malha.position.set(x, y + altura / 2, z)
     malha.castShadow = true
     malha.receiveShadow = true
     casa.add(malha)
   }
+  const MADEIRA = 0xb9773f
+  const CORAL = 0xff5a3c
+  const CLARO = 0xfdfdfd
+  const AZUL = 0x1f6bff
 
-  // Sala: rack da TV, sofá e mesa
-  movel(0.4, 0.5, 1.7, -4.7, 1.8)
-  movel(0.9, 0.42, 2.1, -2.3, 1.8)
-  movel(0.25, 0.75, 2.1, -1.95, 1.8)
-  movel(1.3, 0.72, 0.8, 0.9, 2.3)
-  // Cozinha: bancada e geladeira
-  movel(0.6, 0.9, 2.6, 4.63, 1.1)
-  movel(0.7, 1.8, 0.7, 4.58, 3.05)
-  // Quarto: cama, cabeceira e criado-mudo
-  movel(2.0, 0.42, 1.5, -3.9, -1.6)
-  movel(0.12, 0.9, 1.5, -4.87, -1.6)
-  movel(0.5, 0.5, 0.5, -4.68, -2.75)
-  // Banheiro: box e pia
-  movel(0.9, 0.05, 0.9, 0.55, -2.95)
-  movel(0.55, 0.8, 0.4, 1.8, -3.2)
+  // Sala: rack com TV, sofá com almofadas e mesa de jantar com cadeiras
+  movel(MADEIRA, 0.4, 0.5, 1.7, -4.7, 1.8)
+  movel(0x0e1b4d, 0.06, 0.62, 1.15, -4.72, 1.8, 0.56)
+  movel(CORAL, 0.9, 0.42, 2.1, -2.3, 1.8)
+  movel(CORAL, 0.25, 0.75, 2.1, -1.95, 1.8)
+  movel(0xffc81a, 0.14, 0.3, 0.42, -2.12, 1.15, 0.42)
+  movel(CLARO, 0.14, 0.3, 0.42, -2.12, 2.45, 0.42)
+  movel(MADEIRA, 0.7, 0.3, 0.7, -3.5, 1.8)
+  movel(MADEIRA, 1.3, 0.08, 0.8, 0.9, 2.3, 0.66)
+  for (const [x, z] of [
+    [0.4, 2.55],
+    [1.4, 2.55],
+    [0.4, 2.05],
+    [1.4, 2.05],
+  ]) {
+    movel(0x0e1b4d, 0.05, 0.66, 0.05, x, z)
+  }
+  movel(AZUL, 0.36, 0.42, 0.36, 0.5, 1.75)
+  movel(AZUL, 0.36, 0.42, 0.36, 1.3, 1.75)
+  // Cozinha: bancada com tampo, fogão e geladeira
+  movel(CLARO, 0.6, 0.86, 2.6, 4.63, 1.1)
+  movel(0x0e1b4d, 0.66, 0.05, 2.66, 4.61, 1.1, 0.86)
+  movel(0x39435f, 0.5, 0.03, 0.55, 4.6, 0.45, 0.91)
+  movel(0xd9e2ee, 0.7, 1.8, 0.7, 4.58, 3.05)
+  movel(0x8f9bb3, 0.03, 0.5, 0.04, 4.22, 2.85, 0.9)
+  // Quarto: cama com colcha e travesseiros, cabeceira e criado-mudo
+  movel(CLARO, 2.0, 0.42, 1.5, -3.9, -1.6)
+  movel(AZUL, 1.35, 0.06, 1.54, -3.55, -1.6, 0.42)
+  movel(CLARO, 0.4, 0.12, 0.55, -4.55, -1.95, 0.42)
+  movel(CLARO, 0.4, 0.12, 0.55, -4.55, -1.25, 0.42)
+  movel(MADEIRA, 0.12, 0.9, 1.5, -4.87, -1.6)
+  movel(MADEIRA, 0.5, 0.5, 0.5, -4.68, -2.75)
+  movel(MADEIRA, 0.55, 1.9, 1.3, -0.4, -1.5)
+  // Banheiro: box, pia e vaso
+  movel(0x8fd9f0, 0.9, 0.05, 0.9, 0.55, -2.95)
+  movel(CLARO, 0.55, 0.8, 0.4, 1.8, -3.2)
+  movel(CLARO, 0.4, 0.42, 0.55, 1.85, -1.3)
 
   // Nomes dos cômodos escritos no piso
   const rotulos: THREE.CanvasTexture[] = []
@@ -214,7 +242,7 @@ export function criarCasa(canvas: HTMLCanvasElement, opcoes: OpcoesCasa): CasaAp
       ctx.font = '600 68px "Archivo Variable", system-ui, sans-serif'
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
-      ctx.fillStyle = 'rgba(20, 35, 59, 0.42)'
+      ctx.fillStyle = 'rgba(14, 27, 77, 0.5)'
       ctx.fillText(texto, tela.width / 2, tela.height / 2)
       textura.needsUpdate = true
     }
@@ -524,7 +552,7 @@ export function criarCasa(canvas: HTMLCanvasElement, opcoes: OpcoesCasa): CasaAp
   // ---------- Telhado ----------
 
   const telhado = new THREE.Group()
-  const materialDoTelhado = new THREE.MeshStandardMaterial({ color: 0x1f3352, roughness: 0.7, transparent: true })
+  const materialDoTelhado = new THREE.MeshStandardMaterial({ color: 0xff5a3c, roughness: 0.75, transparent: true })
   if (!menosMovimento) {
     const inclinacao = Math.atan2(1.5, 3.95)
     const agua = Math.hypot(1.5, 3.95)
@@ -614,10 +642,11 @@ export function criarCasa(canvas: HTMLCanvasElement, opcoes: OpcoesCasa): CasaAp
     if (largura === 0 || altura === 0) return
     renderizador.setSize(largura, altura, false)
     camera.aspect = largura / altura
-    // Afasta a câmera o bastante para a casa caber, em pé ou deitada
+    // Afasta a câmera até a esfera que envolve a ilha inteira (árvores e nuvens incluídas) caber na tela.
+    // Assim nada é cortado nas bordas, em nenhum ângulo de giro.
     const vertical = THREE.MathUtils.degToRad(camera.fov)
     const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * camera.aspect)
-    const distancia = 6.4 / Math.sin(Math.min(vertical, horizontal) / 2)
+    const distancia = RAIO_DA_CENA / Math.sin(Math.min(vertical, horizontal) / 2)
     const desvio = camera.position.clone().sub(controles.target).setLength(distancia)
     camera.position.copy(controles.target).add(desvio)
     camera.updateProjectionMatrix()
@@ -637,6 +666,7 @@ export function criarCasa(canvas: HTMLCanvasElement, opcoes: OpcoesCasa): CasaAp
     if (!naTela || document.hidden) return
     const tempo = performance.now() / 1000
     controles.update()
+    jardim.animar(tempo)
 
     for (const c of circuitos.values()) {
       for (const ramo of c.ramos) {

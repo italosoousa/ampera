@@ -1,12 +1,13 @@
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useCarrinho } from '../carrinho/contexto.ts'
 import { Logo } from './Logo.tsx'
 import './Cabecalho.css'
 
-gsap.registerPlugin(useGSAP)
+gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 export function Cabecalho() {
   const carrinho = useCarrinho()
@@ -24,16 +25,33 @@ export function Cabecalho() {
     { dependencies: [carrinho.totalDeItens] },
   )
 
+  // Um fio amarelo na base do cabeçalho mostra quanto da página já foi rolado
+  const progresso = useRef<HTMLSpanElement>(null)
+  useGSAP(() => {
+    gsap.fromTo(
+      progresso.current,
+      { scaleX: 0 },
+      { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } },
+    )
+  })
+
   const itens = carrinho.totalDeItens
 
   return (
-    <header className="cabecalho">
+    <>
+      <p className="promo">
+        <strong>Frete grátis</strong> acima de R$ 299 <span>e 10x sem juros no cartão</span>
+      </p>
+      <header className="cabecalho">
       <Link className="cabecalho-inicio" to="/" aria-label="Ampera, página inicial">
         <Logo />
       </Link>
       <p className="cabecalho-frase">Materiais elétricos para a casa inteira</p>
       <nav className="cabecalho-nav" aria-label="Seções">
         <Link to="/#produtos">Produtos</Link>
+        <Link className="cabecalho-kits" to="/#kits">
+          Kits
+        </Link>
       </nav>
       <button
         type="button"
@@ -49,6 +67,8 @@ export function Cabecalho() {
           {itens}
         </span>
       </button>
-    </header>
+      <span ref={progresso} className="cabecalho-progresso" aria-hidden="true" />
+      </header>
+    </>
   )
 }

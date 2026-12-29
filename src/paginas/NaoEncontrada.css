@@ -3,7 +3,7 @@
   justify-items: start;
   gap: 16px;
   max-width: 40rem;
-  padding: clamp(48px, 12vh, 140px) var(--margem);
+  padding: clamp(48px, 12vh, 140px) var(--lateral);
 }
 
 .nao-encontrada h1 {

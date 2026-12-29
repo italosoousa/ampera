@@ -2,7 +2,7 @@ import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { Flip } from 'gsap/Flip'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CartaoProduto } from './CartaoProduto.tsx'
 import { CATEGORIAS, PRODUTOS, type CategoriaId } from './produtos.ts'
 import './Catalogo.css'
@@ -23,6 +23,17 @@ export function Catalogo() {
     posicoesAntes.current = menosMovimento ? null : Flip.getState(raiz.current.querySelectorAll('.produto'))
     setFiltro(novo)
   }
+
+  // As categorias lá de cima pedem o filtro por um evento da página
+  const filtrarAgora = useRef(filtrar)
+  useEffect(() => {
+    filtrarAgora.current = filtrar
+  })
+  useEffect(() => {
+    const aoPedir = (evento: Event) => filtrarAgora.current((evento as CustomEvent<CategoriaId>).detail)
+    window.addEventListener('ampera:categoria', aoPedir)
+    return () => window.removeEventListener('ampera:categoria', aoPedir)
+  }, [])
 
   useGSAP(
     () => {
@@ -53,7 +64,8 @@ export function Catalogo() {
           Tudo o que vai dentro da parede
         </h2>
         <p className="catalogo-apoio">
-          São os doze itens que montam os cinco circuitos da casa aí em cima, do cabo ao disjuntor.
+          São os doze itens que montam os cinco circuitos da casa lá de cima, do cabo ao disjuntor. Gire cada um
+          com a rolagem ou abra para ver a ficha técnica.
         </p>
       </div>
 
