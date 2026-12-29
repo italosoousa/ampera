@@ -1,0 +1,27 @@
+/* Identidade da Ampera.
+   As cores de destaque são as do código de cores dos fios: fase, neutro e terra. */
+:root {
+  --papel: #e8edf1;
+  --papel-claro: #f6f8fa;
+  --tinta: #14233b;
+  --tinta-suave: #4f5f78;
+  --linha: #c3cdd8;
+
+  --fase: #d8362b;
+  --neutro: #2f7fd6;
+  --terra: #2e9e5b;
+  --ambar: #f2a900;
+  --violeta: #7a4fd6;
+
+  --fonte: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --raio-p: 6px;
+  --raio-m: 12px;
+  --raio-g: 20px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-gaveta: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --margem: clamp(20px, 4vw, 56px);
+}

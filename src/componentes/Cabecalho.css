@@ -1,0 +1,144 @@
+.cabecalho {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 14px var(--margem);
+  padding-top: max(14px, env(safe-area-inset-top));
+  background: var(--papel);
+  border-bottom: 1px solid var(--linha);
+}
+
+.cabecalho-inicio {
+  margin-right: auto;
+  text-decoration: none;
+  border-radius: var(--raio-p);
+}
+
+.cabecalho-frase {
+  margin-right: auto;
+  padding-left: 20px;
+  border-left: 1px solid var(--linha);
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+}
+
+.cabecalho-inicio:has(+ .cabecalho-frase) {
+  margin-right: 0;
+}
+
+.cabecalho-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  border-radius: var(--raio-p);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cabecalho-carrinho {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 8px 0 16px;
+  border: 1px solid var(--tinta);
+  border-radius: 999px;
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.14s var(--ease-out);
+}
+
+.cabecalho-sacola {
+  display: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.cabecalho-carrinho:active {
+  transform: scale(0.97);
+}
+
+.cabecalho-contagem {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--tinta);
+  color: var(--papel-claro);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cabecalho-contagem[data-vazio] {
+  background: var(--linha);
+  color: var(--tinta);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cabecalho-nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+}
+
+@media (max-width: 720px) {
+  .cabecalho-frase {
+    display: none;
+  }
+
+  .cabecalho-inicio:has(+ .cabecalho-frase) {
+    margin-right: auto;
+  }
+}
+
+/* No celular, o carrinho vira ícone para caber ao lado do logo */
+@media (max-width: 480px) {
+  .cabecalho {
+    gap: 8px 12px;
+  }
+
+  .cabecalho-carrinho {
+    gap: 8px;
+    padding: 0 8px 0 12px;
+  }
+
+  .cabecalho-sacola {
+    display: block;
+  }
+
+  .cabecalho-carrinho-texto {
+    display: none;
+  }
+}
+
+/* Em telas muito estreitas sai o link "Produtos": o catálogo fica logo abaixo e a página do produto já tem o caminho de volta */
+@media (max-width: 360px) {
+  .cabecalho-nav {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cabecalho-carrinho {
+    transition: none;
+  }
+
+  .cabecalho-carrinho:active {
+    transform: none;
+  }
+}

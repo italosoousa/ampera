@@ -1,0 +1,230 @@
+/* O carrinho é uma gaveta que entra pela direita e sai pelo mesmo lado */
+.gaveta {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(440px, 100vw);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--papel-claro);
+  color: var(--tinta);
+  box-shadow: -24px 0 60px rgb(20 35 59 / 0.18);
+  translate: 100% 0;
+  transition:
+    translate 0.4s var(--ease-gaveta),
+    overlay 0.4s allow-discrete,
+    display 0.4s allow-discrete;
+}
+
+.gaveta[open] {
+  translate: 0 0;
+}
+
+@starting-style {
+  .gaveta[open] {
+    translate: 100% 0;
+  }
+}
+
+.gaveta::backdrop {
+  background: rgb(20 35 59 / 0);
+  transition:
+    background-color 0.4s var(--ease-gaveta),
+    overlay 0.4s allow-discrete,
+    display 0.4s allow-discrete;
+}
+
+.gaveta[open]::backdrop {
+  background: rgb(20 35 59 / 0.42);
+}
+
+@starting-style {
+  .gaveta[open]::backdrop {
+    background: rgb(20 35 59 / 0);
+  }
+}
+
+.gaveta-conteudo {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100%;
+}
+
+.gaveta-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(16px, env(safe-area-inset-top)) 12px 12px 24px;
+  border-bottom: 1px solid var(--linha);
+}
+
+.gaveta-topo h2 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-stretch: 125%;
+  letter-spacing: -0.01em;
+}
+
+.gaveta-fechar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.18s ease;
+}
+
+.gaveta-fechar svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gaveta-fechar:hover {
+    background: var(--papel);
+  }
+}
+
+.gaveta-aviso {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 12px;
+  padding: 32px 24px;
+  color: var(--tinta-suave);
+  text-wrap: pretty;
+}
+
+.gaveta-aviso strong {
+  color: var(--tinta);
+}
+
+.gaveta-destaque {
+  color: var(--tinta);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.gaveta-aviso .botao {
+  margin-top: 8px;
+}
+
+.gaveta-linhas {
+  margin: 0;
+  padding: 0 24px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: start;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.linha-miniatura {
+  grid-row: 1 / 3;
+  width: 64px;
+  height: 64px;
+}
+
+.linha-texto a {
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.linha-texto p {
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
+.linha-total {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.linha-acoes {
+  grid-column: 2 / 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.linha-remover {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.gaveta-rodape {
+  display: grid;
+  gap: 12px;
+  padding: 16px 24px max(20px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--linha);
+  background: var(--papel-claro);
+}
+
+.gaveta-rodape dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.gaveta-rodape dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--tinta-suave);
+}
+
+.gaveta-rodape dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.gaveta-rodape .gaveta-total {
+  color: var(--tinta);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.gaveta-nota {
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* Com menos movimento, a gaveta só aparece e some, sem deslizar */
+@media (prefers-reduced-motion: reduce) {
+  .gaveta,
+  .gaveta::backdrop {
+    transition-duration: 0.01s;
+  }
+}

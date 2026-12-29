@@ -1,0 +1,17 @@
+.casa-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.casa-aviso {
+  align-self: center;
+  max-width: 34ch;
+  margin: auto;
+  color: var(--tinta-suave);
+  text-align: center;
+}

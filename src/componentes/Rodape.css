@@ -1,0 +1,15 @@
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 40px;
+  padding: 32px var(--margem) max(32px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--linha);
+}
+
+.rodape p {
+  max-width: 60ch;
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+  text-wrap: pretty;
+}

@@ -1,0 +1,136 @@
+/* O controle da casa é um quadro de distribuição: cada botão é um disjuntor. */
+.quadro {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  padding: 10px;
+  background: var(--tinta);
+  border-radius: var(--raio-m);
+}
+
+.disjuntor {
+  --cor: var(--papel-claro);
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 2px 8px;
+  border: 0;
+  border-radius: var(--raio-p);
+  background: var(--papel-claro);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.14s var(--ease-out);
+}
+
+.disjuntor:active {
+  transform: scale(0.97);
+}
+
+.disjuntor:focus-visible {
+  outline-color: #fff;
+  outline-offset: 2px;
+}
+
+.disjuntor-trilho {
+  position: relative;
+  width: 22px;
+  height: 46px;
+  border-radius: 5px;
+  background: #d5dce4;
+  box-shadow: inset 0 1px 2px rgb(20 35 59 / 0.25);
+}
+
+.disjuntor-alavanca {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  height: 20px;
+  border-radius: 3px;
+  background: #8795a8;
+  transition:
+    transform 0.16s var(--ease-out),
+    background-color 0.16s ease;
+}
+
+.disjuntor[aria-checked='true'] .disjuntor-alavanca {
+  background: var(--cor);
+  transform: translateY(-20px);
+}
+
+.disjuntor-geral[aria-checked='true'] .disjuntor-alavanca {
+  background: var(--tinta);
+}
+
+.disjuntor-rotulo {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.disjuntor-corrente {
+  color: var(--tinta-suave);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* O circuito em destaque ganha a sua cor na base do disjuntor */
+.disjuntor[data-foco] {
+  box-shadow: inset 0 -4px 0 var(--cor);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disjuntor,
+  .disjuntor-alavanca {
+    transition: none;
+  }
+
+  .disjuntor:active {
+    transform: none;
+  }
+}
+
+/* Em tela estreita os disjuntores viram duas fileiras, para o nome caber inteiro */
+@media (max-width: 480px) {
+  .quadro {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .disjuntor {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    justify-items: start;
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 2px;
+    padding: 8px 6px;
+  }
+
+  .disjuntor-trilho {
+    grid-row: 1 / 3;
+    width: 18px;
+  }
+
+  .disjuntor-rotulo {
+    align-self: end;
+  }
+
+  .disjuntor-corrente {
+    align-self: start;
+  }
+}
+
+/* Em telas muito estreitas, duas colunas: os nomes dos circuitos cabem inteiros */
+@media (max-width: 360px) {
+  .quadro {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

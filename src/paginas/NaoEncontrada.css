@@ -1,0 +1,18 @@
+.nao-encontrada {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  max-width: 40rem;
+  padding: clamp(48px, 12vh, 140px) var(--margem);
+}
+
+.nao-encontrada h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-stretch: 125%;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.nao-encontrada p {
+  color: var(--tinta-suave);
+}
