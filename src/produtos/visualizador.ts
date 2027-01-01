@@ -73,6 +73,11 @@ export function criarVisualizador(canvas: HTMLCanvasElement, menosMovimento: boo
       if (atual) {
         cena.remove(atual)
         descartarModelo(atual)
+        // Ao trocar de modelo, a câmera volta para a frente: o novo aparece do lado pensado para ele,
+        // e não do ângulo em que o giro automático tinha deixado o anterior
+        const distancia = camera.position.distanceTo(controles.target)
+        const frente = criarCameraDoPalco().position.sub(controles.target).setLength(distancia)
+        camera.position.copy(controles.target).add(frente)
       }
       atual = modelo
       modelo.rotation.y = -0.45

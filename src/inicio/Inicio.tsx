@@ -1,13 +1,24 @@
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useCallback, useRef, useState, type CSSProperties } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
+import { Link } from 'react-router-dom'
 import { CasaCanvas } from '../casa/CasaCanvas.tsx'
 import { CIRCUITOS, TODOS_OS_CIRCUITOS, resumoDosPontos, type CircuitoId } from '../casa/circuitos.ts'
 import { PainelDisjuntores } from './PainelDisjuntores.tsx'
 import './Inicio.css'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
+
+/** "Clique" para quem usa mouse, "Toque" para quem usa o dedo. */
+function Apontar() {
+  return (
+    <>
+      <span className="com-mouse">Clique</span>
+      <span className="com-toque">Toque</span>
+    </>
+  )
+}
 
 export function Inicio() {
   const raiz = useRef<HTMLElement>(null)
@@ -49,10 +60,12 @@ export function Inicio() {
     { scope: raiz },
   )
 
-  const mostrarIluminacao = useCallback(() => {
+  // Quando o telhado sai, a iluminação acende sozinha; a não ser que a pessoa já tenha mexido nos disjuntores
+  const mostrarIluminacao = () => {
+    if (interagiu) return
     setLigados(['iluminacao'])
     setFoco('iluminacao')
-  }, [])
+  }
 
   const alternar = (id: CircuitoId) => {
     setInteragiu(true)
@@ -90,28 +103,30 @@ export function Inicio() {
           lâmpada, o interruptor e a tomada.
         </p>
         <div className="inicio-acoes">
-          <a className="botao botao-principal" href="#produtos">
+          <Link className="botao botao-principal" to="/#produtos">
             Ver os produtos
-          </a>
-          <a className="botao botao-claro" href="#kits">
+          </Link>
+          <Link className="botao botao-claro" to="/#kits">
             Kits prontos
-          </a>
+          </Link>
         </div>
       </div>
 
       <div className="inicio-palco">
         <div className="inicio-cena">
           <CasaCanvas
-          ligados={ligados}
-          foco={foco}
-          aberta={aberta}
-          interagiu={interagiu}
-          aoClicarPonto={mostrarPonto}
-          aoClicarQuadro={alternarGeral}
-          aoAbrir={mostrarIluminacao}
+            ligados={ligados}
+            foco={foco}
+            aberta={aberta}
+            interagiu={interagiu}
+            aoClicarPonto={mostrarPonto}
+            aoClicarQuadro={alternarGeral}
+            aoAbrir={mostrarIluminacao}
           />
         </div>
-        <p className="inicio-dica">Arraste para girar. Clique no quadro ou num ponto da casa.</p>
+        <p className="inicio-dica">
+          Arraste para girar. <Apontar /> no quadro ou num ponto da casa.
+        </p>
       </div>
 
       <div className="inicio-controles">
@@ -149,7 +164,11 @@ export function Inicio() {
               <p className="circuito-descricao">
                 {ligados.length === 0
                   ? 'Suba a alavanca de um disjuntor para ver o caminho do fio até cada ponto.'
-                  : 'Clique num ponto da casa para destacar o circuito dele e ver o cabo e o disjuntor certos.'}
+                  : (
+                    <>
+                      <Apontar /> num ponto da casa para destacar o circuito dele e ver o cabo e o disjuntor certos.
+                    </>
+                  )}
               </p>
             </div>
           )}

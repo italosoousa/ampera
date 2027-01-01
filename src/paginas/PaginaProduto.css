@@ -102,7 +102,14 @@
   font-size: 0.9375rem;
 }
 
+.detalhes-caminho {
+  align-items: center;
+}
+
+/* Área de toque maior que o texto, sem mexer no alinhamento */
 .detalhes-caminho a {
+  margin: -10px -6px;
+  padding: 10px 6px;
   text-underline-offset: 4px;
 }
 

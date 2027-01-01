@@ -14,6 +14,8 @@ import {
   type Produto,
 } from '../produtos/produtos.ts'
 import { VisualizadorProduto, type Vista } from '../produtos/VisualizadorProduto.tsx'
+import { usePagina } from '../pagina.ts'
+import { useRolagem } from '../rolagem.ts'
 import { NaoEncontrada } from './NaoEncontrada.tsx'
 import './PaginaProduto.css'
 
@@ -22,6 +24,8 @@ gsap.registerPlugin(useGSAP)
 export function PaginaProduto() {
   const { id } = useParams()
   const produto = buscarProduto(id)
+  // Produto novo começa do topo; voltando pelo navegador, a página reabre onde estava
+  useRolagem()
   if (!produto) return <NaoEncontrada oQue="Este produto" />
   // A chave refaz a página inteira ao trocar de produto, inclusive o modelo 3D e a quantidade
   return <Detalhes key={produto.id} produto={produto} />
@@ -40,10 +44,7 @@ function Detalhes({ produto }: { produto: Produto }) {
     .sort((a, b) => Number(b.categoria === produto.categoria) - Number(a.categoria === produto.categoria))
     .slice(0, 4)
 
-  useEffect(() => {
-    document.title = `${produto.nome} — Ampera`
-    window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [produto])
+  usePagina(`${produto.nome} — Ampera`, `${produto.descricao} ${formatarPreco(produto.preco)} por ${produto.unidade}.`)
 
   // O aviso "Adicionado" volta ao normal sozinho
   useEffect(() => {

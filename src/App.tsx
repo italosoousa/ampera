@@ -3,7 +3,7 @@ import { Route, Routes } from 'react-router-dom'
 import { ProvedorCarrinho } from './carrinho/ProvedorCarrinho.tsx'
 import { Cabecalho } from './componentes/Cabecalho.tsx'
 import { Rodape } from './componentes/Rodape.tsx'
-import { NaoEncontrada } from './paginas/NaoEncontrada.tsx'
+import { PaginaNaoEncontrada } from './paginas/NaoEncontrada.tsx'
 
 // As telas com 3D carregam à parte: o cabeçalho aparece antes de o Three.js chegar
 const PaginaInicial = lazy(() => import('./paginas/PaginaInicial.tsx').then((m) => ({ default: m.PaginaInicial })))
@@ -21,7 +21,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<PaginaInicial />} />
             <Route path="/produto/:id" element={<PaginaProduto />} />
-            <Route path="*" element={<NaoEncontrada />} />
+            <Route path="*" element={<PaginaNaoEncontrada />} />
           </Routes>
         </Suspense>
       </main>

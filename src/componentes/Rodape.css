@@ -70,6 +70,23 @@
   text-wrap: pretty;
 }
 
+.rodape-direitos {
+  margin-top: 12px;
+  color: #aab5e2;
+  font-size: 0.875rem;
+}
+
+/* No toque, cada link ganha altura de dedo */
+@media (pointer: coarse) {
+  .rodape ul:has(a) {
+    gap: 0;
+  }
+
+  .rodape a {
+    padding: 11px 0;
+  }
+}
+
 @media (max-width: 1000px) {
   .rodape-colunas {
     grid-template-columns: repeat(2, minmax(0, 1fr));

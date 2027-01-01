@@ -16,8 +16,8 @@ export function useRevelar(raiz: RefObject<HTMLElement | null>) {
         if (alvos.length === 0) return
         const crescem = alvos.filter((alvo) => alvo.dataset.revelar === 'cresce')
         const sobem = alvos.filter((alvo) => alvo.dataset.revelar !== 'cresce')
-        gsap.set(sobem, { autoAlpha: 0, y: 32 })
-        gsap.set(crescem, { autoAlpha: 0, scale: 0.92, y: 16 })
+        if (sobem.length > 0) gsap.set(sobem, { autoAlpha: 0, y: 32 })
+        if (crescem.length > 0) gsap.set(crescem, { autoAlpha: 0, scale: 0.92, y: 16 })
         ScrollTrigger.batch(alvos, {
           start: 'top 90%',
           once: true,

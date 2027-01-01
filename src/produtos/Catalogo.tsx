@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { Flip } from 'gsap/Flip'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { CartaoProduto } from './CartaoProduto.tsx'
 import { CATEGORIAS, PRODUTOS, type CategoriaId } from './produtos.ts'
 import './Catalogo.css'
@@ -35,12 +36,20 @@ export function Catalogo() {
     return () => window.removeEventListener('ampera:categoria', aoPedir)
   }, [])
 
+  // Os links de categoria do rodapé trazem o filtro junto com o endereço
+  const { key, state } = useLocation()
+  useEffect(() => {
+    const pedida = (state as { categoria?: CategoriaId } | null)?.categoria
+    if (pedida && CATEGORIAS.some((categoria) => categoria.id === pedida)) filtrarAgora.current(pedida)
+  }, [key, state])
+
   useGSAP(
     () => {
       const antes = posicoesAntes.current
       posicoesAntes.current = null
+      // O recálculo espera a rolagem parar: feito no meio dela, interrompe o deslize até o catálogo
       if (!antes) {
-        ScrollTrigger.refresh()
+        ScrollTrigger.refresh(true)
         return
       }
       Flip.from(antes, {
@@ -49,7 +58,7 @@ export function Catalogo() {
         absolute: true,
         onEnter: (elementos) => gsap.fromTo(elementos, { opacity: 0 }, { opacity: 1, duration: 0.3 }),
         onLeave: (elementos) => gsap.to(elementos, { opacity: 0, duration: 0.15 }),
-        onComplete: () => ScrollTrigger.refresh(),
+        onComplete: () => ScrollTrigger.refresh(true),
       })
     },
     { scope: raiz, dependencies: [filtro] },

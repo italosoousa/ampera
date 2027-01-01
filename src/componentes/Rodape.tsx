@@ -3,6 +3,8 @@ import { CATEGORIAS } from '../produtos/produtos.ts'
 import { Logo } from './Logo.tsx'
 import './Rodape.css'
 
+const ANO = new Date().getFullYear()
+
 export function Rodape() {
   return (
     <footer className="rodape">
@@ -36,7 +38,9 @@ export function Rodape() {
           <ul>
             {CATEGORIAS.map((categoria) => (
               <li key={categoria.id}>
-                <Link to="/#produtos">{categoria.nome}</Link>
+                <Link to="/#produtos" state={{ categoria: categoria.id }}>
+                  {categoria.nome}
+                </Link>
               </li>
             ))}
             <li>
@@ -59,6 +63,7 @@ export function Rodape() {
         A Ampera é uma loja fictícia, criada para demonstrar um site com modelos 3D interativos. Os produtos, os
         preços, o endereço, os telefones, os depoimentos e os pedidos não são reais.
       </p>
+      <p className="rodape-direitos">© {ANO} Ampera. Site de demonstração.</p>
     </footer>
   )
 }
