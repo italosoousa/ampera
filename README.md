@@ -1,32 +1,29 @@
-# React + TypeScript + Vite
+# Ampera
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Loja fictícia de materiais elétricos, feita para demonstrar um site de vendas com modelos 3D interativos.
 
-Currently, two official plugins are available:
+No ar em https://italosoousa.github.io/ampera/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## O que tem
 
-## React Compiler
+- **Casa em 3D** na página inicial: ligue os disjuntores do quadro e veja os fios correrem até as lâmpadas, os interruptores e as tomadas de cada um dos cinco circuitos.
+- **Catálogo** com doze produtos, cada um com o seu modelo 3D, filtro por categoria e página própria com ficha técnica.
+- **Carrinho simulado**, guardado no navegador, com frete, parcelamento e pedido de demonstração. Nenhum pagamento é feito.
+- Kits prontos por circuito, depoimentos, dúvidas frequentes e as demais seções de uma loja.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Os produtos, os preços, o endereço, os telefones, os depoimentos e os pedidos não são reais.
 
-## Expanding the Oxlint configuration
+## Como foi feito
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+React 19, TypeScript e Vite. Os modelos 3D são montados por código com Three.js, sem arquivos de modelo, e as animações usam GSAP. As fotos da seção "Da prateleira para a obra" vêm do Unsplash, com crédito ao lado de cada uma.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Rodar no computador
+
+```bash
+pnpm install
+pnpm dev      # abre o site em modo de desenvolvimento
+pnpm build    # confere os tipos e gera a pasta dist
+pnpm lint     # oxlint
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+A publicação no GitHub Pages é automática a cada push na `main` (`.github/workflows/pages.yml`), com o site servido em `/ampera/`.
