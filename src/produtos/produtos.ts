@@ -270,13 +270,6 @@ export const DESTAQUES: Record<string, { selo: string; de?: number }> = {
   'quadro-de-distribuicao-12-disjuntores': { selo: 'Oferta', de: 13990 },
 }
 
-/** Entrega: grátis a partir de R$ 299, como anuncia a faixa do topo; abaixo disso, um valor fixo. Em centavos. */
-export const FRETE_GRATIS_A_PARTIR_DE = 29900
-const FRETE = 2490
-
-export function frete(subtotal: number): number {
-  return subtotal >= FRETE_GRATIS_A_PARTIR_DE ? 0 : FRETE
-}
 
 /** Texto do parcelamento, para compras a partir de R$ 100. */
 export function parcelamento(preco: number): string | null {

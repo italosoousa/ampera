@@ -1,14 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Quantidade } from '../componentes/Quantidade.tsx'
-import {
-  FRETE_GRATIS_A_PARTIR_DE,
-  buscarProduto,
-  formatarPreco,
-  frete,
-  parcelamento,
-  type Modelo,
-} from '../produtos/produtos.ts'
+import { buscarProduto, formatarPreco, parcelamento, type Modelo } from '../produtos/produtos.ts'
 import { colocarNaVitrine } from '../produtos/vitrine.ts'
 import { useCarrinho } from './contexto.ts'
 import './GavetaCarrinho.css'
@@ -54,8 +47,7 @@ export function GavetaCarrinho() {
     if (evento.target === evento.currentTarget) carrinho.fechar()
   }
 
-  const entrega = frete(carrinho.subtotal)
-  const total = carrinho.subtotal + entrega
+  const total = carrinho.subtotal
   const parcelas = parcelamento(total)
 
   const finalizar = () => {
@@ -139,22 +131,12 @@ export function GavetaCarrinho() {
 
             <footer className="gaveta-rodape">
               <dl>
-                <div>
-                  <dt>Subtotal</dt>
-                  <dd>{formatarPreco(carrinho.subtotal)}</dd>
-                </div>
-                <div>
-                  <dt>Entrega em até 2 dias úteis</dt>
-                  <dd>{entrega === 0 ? 'Grátis' : formatarPreco(entrega)}</dd>
-                </div>
                 <div className="gaveta-total">
                   <dt>Total</dt>
                   <dd>{formatarPreco(total)}</dd>
                 </div>
               </dl>
               <p className="gaveta-condicoes" aria-live="polite">
-                {entrega > 0 &&
-                  `Faltam ${formatarPreco(FRETE_GRATIS_A_PARTIR_DE - carrinho.subtotal)} para o frete grátis. `}
                 {parcelas ? `O${parcelas.slice(1)} no cartão.` : 'Ou 5% de desconto no Pix.'}
               </p>
               <button type="button" className="botao botao-principal" onClick={finalizar}>
