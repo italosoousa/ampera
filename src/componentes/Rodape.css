@@ -47,12 +47,14 @@
   }
 }
 
-.rodape-pagamento {
-  grid-auto-flow: column;
-  justify-content: start;
+/* Em coluna estreita as etiquetas passam para a linha de baixo, em vez de quebrar "Cartão" no meio */
+.rodape .rodape-pagamento {
+  display: flex;
+  flex-wrap: wrap;
 }
 
 .rodape-pagamento li {
+  white-space: nowrap;
   padding: 4px 10px;
   border-radius: var(--raio-p);
   background: #fff;
