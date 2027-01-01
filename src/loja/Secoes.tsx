@@ -339,7 +339,7 @@ export function ComoComprar() {
   )
 
   return (
-    <section className="como" ref={raiz} aria-labelledby="como-titulo">
+    <section className="como" id="como" ref={raiz} aria-labelledby="como-titulo">
       <div data-revelar>
         <h2 className="secao-titulo" id="como-titulo">
           Comprar leva três passos
@@ -449,7 +449,7 @@ export function Duvidas() {
   const raiz = useRef<HTMLElement>(null)
   useRevelar(raiz)
   return (
-    <section className="duvidas" ref={raiz} aria-labelledby="duvidas-titulo">
+    <section className="duvidas" id="duvidas" ref={raiz} aria-labelledby="duvidas-titulo">
       <div className="duvidas-topo" data-revelar>
         <h2 className="secao-titulo" id="duvidas-titulo">
           Dúvidas de quem está comprando

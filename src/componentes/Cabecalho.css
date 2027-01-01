@@ -109,6 +109,111 @@
   color: var(--tinta);
 }
 
+/* Itens e botão que só existem no menu do celular */
+.cabecalho-so-menu,
+.cabecalho-menu {
+  display: none;
+}
+
+.cabecalho-nav a.cabecalho-so-menu {
+  display: none;
+}
+
+.cabecalho-menu {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.cabecalho-menu span {
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.25s var(--ease-out);
+}
+
+.cabecalho-menu span:first-child {
+  top: 17px;
+}
+
+.cabecalho-menu span:last-child {
+  top: 25px;
+}
+
+[data-menu='aberto'] .cabecalho-menu span:first-child {
+  transform: translateY(4px) rotate(45deg);
+}
+
+[data-menu='aberto'] .cabecalho-menu span:last-child {
+  transform: translateY(-4px) rotate(-45deg);
+}
+
+/* Até 640 px as seções saem da barra e vão para um painel que abre logo abaixo dela */
+@media (max-width: 640px) {
+  .cabecalho-menu {
+    display: block;
+  }
+
+  .cabecalho-so-menu,
+  .cabecalho-nav a.cabecalho-so-menu {
+    display: inline-flex;
+  }
+
+  span.cabecalho-so-menu {
+    display: inline;
+  }
+
+  .cabecalho-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    padding: 6px var(--lateral) 14px;
+    background: var(--marca-escura);
+    box-shadow: 0 24px 40px -18px rgb(14 27 77 / 0.55);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition:
+      opacity 0.2s,
+      transform 0.28s var(--ease-out),
+      visibility 0s 0.28s;
+  }
+
+  [data-menu='aberto'] .cabecalho-nav {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.2s,
+      transform 0.28s var(--ease-out),
+      visibility 0s;
+  }
+
+  .cabecalho-nav a {
+    min-height: 52px;
+    padding: 0;
+    border-radius: 0;
+    font-size: 1.0625rem;
+  }
+
+  .cabecalho-nav a + a {
+    border-top: 1px solid rgb(255 255 255 / 0.16);
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .cabecalho-nav a:hover {
     text-decoration: underline;
@@ -132,10 +237,6 @@
     gap: 8px 12px;
   }
 
-  .cabecalho-kits {
-    display: none !important;
-  }
-
   .cabecalho-carrinho {
     gap: 8px;
     padding: 0 8px 0 12px;
@@ -150,15 +251,11 @@
   }
 }
 
-/* Em telas muito estreitas sai o link "Produtos": o catálogo fica logo abaixo e a página do produto já tem o caminho de volta */
-@media (max-width: 360px) {
-  .cabecalho-nav {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .cabecalho-carrinho {
+  .cabecalho-carrinho,
+  .cabecalho-menu span,
+  .cabecalho-nav,
+  [data-menu='aberto'] .cabecalho-nav {
     transition: none;
   }
 
@@ -176,4 +273,10 @@
   background: var(--energia);
   transform: scaleX(0);
   transform-origin: left;
+}
+
+/* As seções do menu param abaixo do cabeçalho fixo */
+#como,
+#duvidas {
+  scroll-margin-top: 56px;
 }
