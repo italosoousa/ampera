@@ -310,6 +310,18 @@
   font-weight: inherit;
 }
 
+/* Em tela estreita a unidade diminui, para "18 anos" e "4,8 de 5" caberem numa linha só */
+@media (max-width: 600px) {
+  .numero-valor {
+    white-space: nowrap;
+  }
+
+  .numero-sufixo {
+    font-size: 0.55em;
+    letter-spacing: -0.01em;
+  }
+}
+
 .numeros dd {
   max-width: 24ch;
   margin: 8px 0 0;
@@ -324,22 +336,28 @@
   background: var(--papel-claro);
 }
 
+.passos-area {
+  --vao: clamp(20px, 3vw, 48px);
+  position: relative;
+  margin-top: 40px;
+}
+
 .passos {
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(20px, 3vw, 48px);
-  margin: 40px 0 0;
+  gap: var(--vao);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* O fio passa por trás dos números, ligando um passo ao outro */
+/* O fio passa por trás dos números, ligando um passo ao outro: vai do meio do 1 ao meio do 3 */
 .passos-fio {
   position: absolute;
   top: 26px;
   left: 28px;
-  right: 16%;
+  right: calc((100% - 2 * var(--vao)) / 3 - 29px);
   height: 6px;
   border-radius: 3px;
   background: linear-gradient(90deg, var(--fase), var(--ambar), var(--terra));
@@ -562,9 +580,12 @@
 }
 
 @media (max-width: 799px) {
+  .passos-area {
+    --vao: 28px;
+  }
+
   .passos {
     grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
   }
 
   .passos li {

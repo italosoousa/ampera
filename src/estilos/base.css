@@ -56,6 +56,21 @@ a {
   white-space: nowrap;
 }
 
+/* "Clique" para o mouse, "Toque" para o dedo */
+.com-toque {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .com-mouse {
+    display: none;
+  }
+
+  .com-toque {
+    display: inline;
+  }
+}
+
 /* Botão padrão do site */
 .botao {
   display: inline-flex;

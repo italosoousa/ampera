@@ -2,6 +2,7 @@ import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useCarrinho } from '../carrinho/contexto.ts'
 import {
   CATEGORIAS,
@@ -236,11 +237,14 @@ export function Kits() {
   )
 }
 
+/** A loja abriu em 2008: os anos de casa acompanham o calendário. */
+const ANOS_DE_LOJA = new Date().getFullYear() - 2008
+
 const NUMEROS = [
-  { valor: 18, casas: 0, antes: '', depois: ' anos', rotulo: 'vendendo material elétrico em São Paulo' },
-  { valor: 4200, casas: 0, antes: '', depois: '', rotulo: 'itens em estoque, prontos para sair' },
-  { valor: 27, casas: 0, antes: '', depois: ' mil', rotulo: 'pedidos entregues só no último ano' },
-  { valor: 4.8, casas: 1, antes: '', depois: ' de 5', rotulo: 'é a nota média em 3.100 avaliações' },
+  { valor: ANOS_DE_LOJA, casas: 0, depois: ' anos', rotulo: 'vendendo material elétrico em São Paulo' },
+  { valor: 4200, casas: 0, depois: '', rotulo: 'itens em estoque, prontos para sair' },
+  { valor: 27, casas: 0, depois: ' mil', rotulo: 'pedidos entregues só no último ano' },
+  { valor: 4.8, casas: 1, depois: ' de 5', rotulo: 'é a nota média em 3.100 avaliações' },
 ]
 
 const escrever = (valor: number, casas: number) =>
@@ -288,9 +292,8 @@ export function Numeros() {
         {NUMEROS.map((numero) => (
           <div key={numero.rotulo} data-revelar>
             <dt className="numero-valor">
-              {numero.antes}
               <b>{escrever(numero.valor, numero.casas)}</b>
-              {numero.depois}
+              {numero.depois && <span className="numero-sufixo">{numero.depois}</span>}
             </dt>
             <dd>{numero.rotulo}</dd>
           </div>
@@ -342,16 +345,18 @@ export function ComoComprar() {
           Comprar leva três passos
         </h2>
       </div>
-      <ol className="passos">
+      <div className="passos-area">
         <span className="passos-fio" aria-hidden="true" />
-        {PASSOS.map((passo, i) => (
-          <li key={passo.titulo} data-revelar>
-            <span className="passo-numero">{i + 1}</span>
-            <h3>{passo.titulo}</h3>
-            <p>{passo.texto}</p>
-          </li>
-        ))}
-      </ol>
+        <ol className="passos">
+          {PASSOS.map((passo, i) => (
+            <li key={passo.titulo} data-revelar>
+              <span className="passo-numero">{i + 1}</span>
+              <h3>{passo.titulo}</h3>
+              <p>{passo.texto}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   )
 }
@@ -450,7 +455,7 @@ export function Duvidas() {
           Dúvidas de quem está comprando
         </h2>
         <p className="secao-apoio">
-          Não achou a sua? Ligue para (11) 5550-0142, de segunda a sábado, das 7h às 18h.
+          Não achou a sua? Ligue para (11) 5550-0142, de segunda a sexta, das 7h às 18h, ou no sábado, das 8h às 13h.
         </p>
       </div>
       <div className="duvidas-lista">
@@ -476,9 +481,9 @@ export function Chamada() {
         </h2>
         <p className="secao-apoio">Monte o carrinho agora e retire hoje mesmo, ou receba em casa.</p>
       </div>
-      <a className="botao botao-claro" href="#produtos" data-revelar>
+      <Link className="botao botao-claro" to="/#produtos" data-revelar>
         Ver todos os produtos
-      </a>
+      </Link>
     </section>
   )
 }

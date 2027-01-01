@@ -56,6 +56,12 @@
   color: inherit;
 }
 
+/* Na cena invertida o cartão do produto fica à esquerda: o crédito vai para o outro canto */
+.obra-cena-invertida .obra-moldura figcaption {
+  left: auto;
+  right: 12px;
+}
+
 /* O produto em 3D num cartão da cor da categoria, meio para fora da foto */
 .obra-produto {
   position: absolute;
@@ -139,6 +145,15 @@
 
   .obra-cena-invertida .obra-imagem {
     order: 0;
+  }
+
+  /* O cartão do produto ocupa o pé da foto: o crédito sobe para o canto de cima */
+  .obra-moldura figcaption,
+  .obra-cena-invertida .obra-moldura figcaption {
+    top: 12px;
+    right: auto;
+    bottom: auto;
+    left: 12px;
   }
 
   .obra-produto,

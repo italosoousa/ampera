@@ -73,7 +73,9 @@ function CenaDaObra({ cena, invertida }: { cena: Cena; invertida: boolean }) {
       if (canvas.current) item = colocarNaVitrine(canvas.current, produto.modelo, -0.5)
 
       const mm = gsap.matchMedia()
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      mm.add({ movimento: '(prefers-reduced-motion: no-preference)', estreita: '(max-width: 860px)' }, (contexto) => {
+        const { movimento, estreita } = contexto.conditions as { movimento: boolean; estreita: boolean }
+        if (!movimento) return
         // A foto abre como uma janela conforme chega à tela...
         gsap.fromTo(
           '.obra-moldura',
@@ -94,12 +96,13 @@ function CenaDaObra({ cena, invertida }: { cena: Cena; invertida: boolean }) {
             scrollTrigger: { trigger: raiz.current, start: 'top bottom', end: 'bottom top', scrub: true },
           },
         )
-        // O produto em 3D passa na frente da foto, mais rápido, girando com a rolagem
+        // O produto em 3D passa na frente da foto, mais rápido, girando com a rolagem.
+        // No celular o texto vem logo abaixo, então o cartão anda menos para não cobrir o título.
         gsap.fromTo(
           '.obra-produto',
-          { yPercent: 38 },
+          { yPercent: estreita ? 8 : 38 },
           {
-            yPercent: -30,
+            yPercent: estreita ? -22 : -30,
             ease: 'none',
             scrollTrigger: {
               trigger: raiz.current,

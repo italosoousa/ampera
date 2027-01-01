@@ -67,9 +67,9 @@ const cabo = (
 })
 
 export const PRODUTOS: Produto[] = [
-  cabo(1.5, '1,5', '#d8362b', 'Vermelho', 18990, '15,5 A', '2,9 mm', 'Para circuitos de iluminação'),
-  cabo(2.5, '2,5', '#2f7fd6', 'Azul', 29990, '21 A', '3,5 mm', 'Para tomadas de uso geral'),
-  cabo(6, '6', '#2e9e5b', 'Verde', 68990, '36 A', '4,9 mm', 'Para chuveiro e outros aparelhos de alta potência'),
+  cabo(1.5, '1,5', '#d8362b', 'Vermelho', 18990, '17,5 A', '2,9 mm', 'Para circuitos de iluminação'),
+  cabo(2.5, '2,5', '#2f7fd6', 'Azul', 29990, '24 A', '3,5 mm', 'Para tomadas de uso geral'),
+  cabo(6, '6', '#2e9e5b', 'Verde', 68990, '41 A', '4,9 mm', 'Para chuveiro e outros aparelhos de alta potência'),
   {
     id: 'eletroduto-corrugado-25-mm',
     codigo: 'AMP-EC25',
@@ -268,6 +268,14 @@ export const DESTAQUES: Record<string, { selo: string; de?: number }> = {
   'lampada-led-9-w': { selo: 'Oferta', de: 1290 },
   'interruptor-diferencial-40-a': { selo: 'Novo' },
   'quadro-de-distribuicao-12-disjuntores': { selo: 'Oferta', de: 13990 },
+}
+
+/** Entrega: grátis a partir de R$ 299, como anuncia a faixa do topo; abaixo disso, um valor fixo. Em centavos. */
+export const FRETE_GRATIS_A_PARTIR_DE = 29900
+const FRETE = 2490
+
+export function frete(subtotal: number): number {
+  return subtotal >= FRETE_GRATIS_A_PARTIR_DE ? 0 : FRETE
 }
 
 /** Texto do parcelamento, para compras a partir de R$ 100. */

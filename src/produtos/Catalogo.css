@@ -80,7 +80,8 @@
 .catalogo-grade {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  /* No máximo quatro colunas: doze produtos fecham três fileiras inteiras, sem sobrar cartão sozinho */
+  grid-template-columns: repeat(auto-fill, minmax(max(232px, 25% - 1px), 1fr));
   margin: 20px 0 0;
   padding: 1px 0 0 1px;
   list-style: none;

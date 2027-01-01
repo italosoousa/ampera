@@ -215,6 +215,14 @@
   font-weight: 700;
 }
 
+.gaveta-condicoes {
+  margin-top: -4px;
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  text-wrap: pretty;
+}
+
 .gaveta-nota {
   color: var(--tinta-suave);
   font-size: 0.875rem;
