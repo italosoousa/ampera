@@ -1,16 +1,10 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, type MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Quantidade } from '../componentes/Quantidade.tsx'
 import { buscarProduto, formatarPreco, parcelamento, type Modelo } from '../produtos/produtos.ts'
 import { colocarNaVitrine } from '../produtos/vitrine.ts'
 import { useCarrinho } from './contexto.ts'
 import './GavetaCarrinho.css'
-
-interface Pedido {
-  numero: string
-  total: number
-  itens: number
-}
 
 function Miniatura({ modelo }: { modelo: Modelo }) {
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -27,7 +21,6 @@ function Miniatura({ modelo }: { modelo: Modelo }) {
 export function GavetaCarrinho() {
   const carrinho = useCarrinho()
   const dialogo = useRef<HTMLDialogElement>(null)
-  const [pedido, setPedido] = useState<Pedido | null>(null)
 
   // O <dialog> nativo cuida do foco preso, da tecla Esc e de deixar o resto da página inerte
   useEffect(() => {
@@ -37,12 +30,6 @@ export function GavetaCarrinho() {
     if (!carrinho.aberto && gaveta.open) gaveta.close()
   }, [carrinho.aberto])
 
-  const aoFechar = () => {
-    carrinho.fechar()
-    // Espera a gaveta sair da tela antes de trocar o conteúdo de volta
-    window.setTimeout(() => setPedido(null), 400)
-  }
-
   const aoClicarFora = (evento: MouseEvent<HTMLDialogElement>) => {
     if (evento.target === evento.currentTarget) carrinho.fechar()
   }
@@ -50,20 +37,11 @@ export function GavetaCarrinho() {
   const total = carrinho.subtotal
   const parcelas = parcelamento(total)
 
-  const finalizar = () => {
-    setPedido({
-      numero: `AMP-${Math.floor(100000 + Math.random() * 900000)}`,
-      total,
-      itens: carrinho.totalDeItens,
-    })
-    carrinho.esvaziar()
-  }
-
   return (
-    <dialog ref={dialogo} className="gaveta" aria-labelledby="gaveta-titulo" onClose={aoFechar} onClick={aoClicarFora}>
+    <dialog ref={dialogo} className="gaveta" aria-labelledby="gaveta-titulo" onClose={carrinho.fechar} onClick={aoClicarFora}>
       <div className="gaveta-conteudo">
         <header className="gaveta-topo">
-          <h2 id="gaveta-titulo">{pedido ? 'Pedido simulado' : 'Carrinho'}</h2>
+          <h2 id="gaveta-titulo">Carrinho</h2>
           <button type="button" className="gaveta-fechar" aria-label="Fechar o carrinho" onClick={carrinho.fechar}>
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
@@ -71,23 +49,7 @@ export function GavetaCarrinho() {
           </button>
         </header>
 
-        {pedido ? (
-          <div className="gaveta-aviso">
-            <p className="gaveta-destaque">
-              {pedido.itens === 1 ? '1 item' : `${pedido.itens} itens`}, {formatarPreco(pedido.total)}
-            </p>
-            <p>
-              Este seria o pedido <strong>{pedido.numero}</strong>.
-            </p>
-            <p>
-              A Ampera é uma loja de demonstração: nenhum pagamento foi feito e nada será entregue. O carrinho foi
-              esvaziado.
-            </p>
-            <button type="button" className="botao botao-principal" onClick={carrinho.fechar}>
-              Voltar à loja
-            </button>
-          </div>
-        ) : carrinho.linhas.length === 0 ? (
+        {carrinho.linhas.length === 0 ? (
           <div className="gaveta-aviso">
             <p className="gaveta-destaque">Seu carrinho está vazio</p>
             <p>Escolha um produto do catálogo e ele aparece aqui.</p>
@@ -139,10 +101,10 @@ export function GavetaCarrinho() {
               <p className="gaveta-condicoes" aria-live="polite">
                 {parcelas ? `O${parcelas.slice(1)} no cartão.` : 'Ou 5% de desconto no Pix.'}
               </p>
-              <button type="button" className="botao botao-principal" onClick={finalizar}>
-                Finalizar pedido
-              </button>
-              <p className="gaveta-nota">Simulação: nenhum pagamento é feito.</p>
+              <Link className="botao botao-principal" to="/pagamento" onClick={carrinho.fechar}>
+                Ir para o pagamento
+              </Link>
+              <p className="gaveta-nota">Cartão, Pix ou boleto. Simulação: nenhum pagamento é feito.</p>
             </footer>
           </>
         )}
