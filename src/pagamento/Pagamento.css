@@ -191,7 +191,8 @@
   margin-top: 8px;
 }
 
-@media (min-width: 560px) {
+/* Lado a lado só quando cabem sem quebrar o nome: entre 960 e 1180px o resumo divide a largura com o formulário */
+@media (min-width: 720px) and (max-width: 959px), (min-width: 1180px) {
   .formas {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -486,6 +487,11 @@
   border: 1px solid var(--linha);
   border-radius: var(--raio-p);
   color: var(--tinta);
+}
+
+.resultado-pix[data-vencido] .qr,
+.resultado-pix[data-vencido] .codigo {
+  opacity: 0.35;
 }
 
 .resultado-valor {

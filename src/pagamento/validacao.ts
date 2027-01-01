@@ -16,10 +16,21 @@ function encaixar(digitos: string, molde: string): string {
 
 export const mascaraCpf = (texto: string) => encaixar(soDigitos(texto).slice(0, 11), '000.000.000-00')
 export const mascaraCep = (texto: string) => encaixar(soDigitos(texto).slice(0, 8), '00000-000')
-export const mascaraValidade = (texto: string) => encaixar(soDigitos(texto).slice(0, 4), '00/00')
+
+/** Validade MM/AA. Aceita o mês com um dígito só: "5" e "1/30" viram "05" e "01/30". */
+export function mascaraValidade(texto: string): string {
+  let digitos = soDigitos(texto)
+  const mesCurto = /^\D*(\d)\s*\//.test(texto) || /^[2-9]/.test(digitos)
+  if (mesCurto) digitos = `0${digitos}`
+  return encaixar(digitos.slice(0, 4), '00/00')
+}
 
 export function mascaraTelefone(texto: string): string {
-  const digitos = soDigitos(texto).slice(0, 11)
+  let digitos = soDigitos(texto)
+  // Número colado com o código do país (+55) ou com o zero da operadora na frente
+  if (digitos.length > 11 && digitos.startsWith('55')) digitos = digitos.slice(2)
+  if (digitos.length > 10 && digitos.startsWith('0')) digitos = digitos.slice(1)
+  digitos = digitos.slice(0, 11)
   return encaixar(digitos, digitos.length > 10 ? '(00) 00000-0000' : '(00) 0000-0000')
 }
 
@@ -48,7 +59,8 @@ export function mascaraCartao(texto: string): string {
 /** Conta de conferência que todo número de cartão segue (algoritmo de Luhn). */
 export function cartaoValido(numero: string): boolean {
   const digitos = soDigitos(numero)
-  if (digitos.length < 14) return false
+  // Números repetidos (0000…) fecham a conta, mas não são de cartão nenhum
+  if (digitos.length < 14 || digitos.length > 19 || /^(\d)\1+$/.test(digitos)) return false
   let soma = 0
   for (let i = 0; i < digitos.length; i++) {
     let n = Number(digitos[digitos.length - 1 - i])
@@ -73,17 +85,18 @@ export function cpfValido(cpf: string): boolean {
   return digito(9) === Number(d[9]) && digito(10) === Number(d[10])
 }
 
-/** Validade no formato MM/AA, ainda não vencida. */
+/** Validade no formato MM/AA, ainda não vencida e a no máximo 20 anos de hoje. */
 export function validadeValida(validade: string, hoje = new Date()): boolean {
   const d = soDigitos(validade)
   if (d.length !== 4) return false
   const mes = Number(d.slice(0, 2))
   const ano = 2000 + Number(d.slice(2))
   if (mes < 1 || mes > 12) return false
+  if (ano > hoje.getFullYear() + 20) return false
   return ano > hoje.getFullYear() || (ano === hoje.getFullYear() && mes >= hoje.getMonth() + 1)
 }
 
-export const emailValido = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())
+export const emailValido = (email: string) => /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/.test(email.trim())
 
 export const UFS = [
   'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA',

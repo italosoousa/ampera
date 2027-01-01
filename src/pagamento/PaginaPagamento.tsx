@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type InputHTMLAttributes } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useCarrinho } from '../carrinho/contexto.ts'
 import { usePagina } from '../pagina.ts'
 import { buscarProduto, formatarPreco } from '../produtos/produtos.ts'
@@ -61,9 +61,13 @@ const MINUTOS_DO_PIX = 15
 
 function conferir(campos: Campos, forma: Forma): Erros {
   const erros: Erros = {}
-  if (campos.nome.trim().split(/\s+/).length < 2) erros.nome = 'Digite nome e sobrenome.'
-  if (!emailValido(campos.email)) erros.email = 'Confira o e-mail: falta algo como nome@exemplo.com.br.'
-  if (!cpfValido(campos.cpf)) erros.cpf = 'Este CPF não confere. Veja se algum número ficou trocado.'
+  if (!campos.nome.trim()) erros.nome = 'Digite seu nome completo.'
+  else if (campos.nome.trim().split(/\s+/).length < 2) erros.nome = 'Digite nome e sobrenome.'
+  if (!campos.email.trim()) erros.email = 'Digite seu e-mail.'
+  else if (!emailValido(campos.email)) erros.email = 'Confira o e-mail: falta algo como nome@exemplo.com.br.'
+  if (!campos.cpf) erros.cpf = 'Digite o CPF.'
+  else if (soDigitos(campos.cpf).length < 11) erros.cpf = 'O CPF tem 11 números.'
+  else if (!cpfValido(campos.cpf)) erros.cpf = 'Este CPF não confere. Veja se algum número ficou trocado.'
   if (soDigitos(campos.telefone).length < 10) erros.telefone = 'Digite o telefone com DDD.'
   if (soDigitos(campos.cep).length !== 8) erros.cep = 'O CEP tem 8 números.'
   if (campos.rua.trim().length < 3) erros.rua = 'Digite a rua ou a quadra.'
@@ -72,11 +76,24 @@ function conferir(campos: Campos, forma: Forma): Erros {
   if (campos.cidade.trim().length < 2) erros.cidade = 'Digite a cidade.'
   if (!campos.uf) erros.uf = 'Escolha o estado.'
   if (forma === 'cartao') {
-    if (!cartaoValido(campos.cartaoNumero)) erros.cartaoNumero = 'Este número de cartão não confere.'
+    const amex = bandeiraDe(campos.cartaoNumero) === 'American Express'
+    const numero = soDigitos(campos.cartaoNumero)
+    if (!numero) erros.cartaoNumero = 'Digite o número do cartão.'
+    else if (numero.length < (amex ? 15 : 14)) erros.cartaoNumero = 'Faltam números no cartão.'
+    else if (!cartaoValido(numero)) erros.cartaoNumero = 'Este número de cartão não confere.'
     if (campos.cartaoNome.trim().length < 3) erros.cartaoNome = 'Digite o nome como está no cartão.'
-    if (!validadeValida(campos.cartaoValidade)) erros.cartaoValidade = 'Validade vencida ou incompleta (mês/ano).'
-    const cvv = bandeiraDe(campos.cartaoNumero) === 'American Express' ? 4 : 3
-    if (soDigitos(campos.cartaoCvv).length !== cvv) erros.cartaoCvv = `O código tem ${cvv} números.`
+    const validade = soDigitos(campos.cartaoValidade)
+    const mes = Number(validade.slice(0, 2))
+    if (!validade) erros.cartaoValidade = 'Digite a validade (mês/ano).'
+    else if (validade.length < 4) erros.cartaoValidade = 'Validade incompleta (mês/ano).'
+    else if (mes < 1 || mes > 12) erros.cartaoValidade = 'O mês vai de 01 a 12.'
+    else if (!validadeValida(validade)) {
+      erros.cartaoValidade =
+        2000 + Number(validade.slice(2)) > new Date().getFullYear() ? 'Confira o ano da validade.' : 'Este cartão já venceu.'
+    }
+    const cvv = amex ? 4 : 3
+    if (!campos.cartaoCvv) erros.cartaoCvv = 'Digite o código de segurança.'
+    else if (soDigitos(campos.cartaoCvv).length !== cvv) erros.cartaoCvv = `O código tem ${cvv} números.`
   }
   return erros
 }
@@ -157,46 +174,91 @@ function CodigoDeBarras({ linha }: { linha: string }) {
 }
 
 function Copiar({ texto, rotulo }: { texto: string; rotulo: string }) {
-  const [copiado, setCopiado] = useState(false)
+  const [estado, setEstado] = useState<'parado' | 'copiado' | 'falhou'>('parado')
   const espera = useRef(0)
   useEffect(() => () => window.clearTimeout(espera.current), [])
 
   const copiar = async () => {
+    let novo: typeof estado = 'copiado'
     try {
       await navigator.clipboard.writeText(texto)
-      setCopiado(true)
-      window.clearTimeout(espera.current)
-      espera.current = window.setTimeout(() => setCopiado(false), 2000)
     } catch {
       // Sem permissão de área de transferência: o código continua visível para copiar à mão
+      novo = 'falhou'
     }
+    setEstado(novo)
+    window.clearTimeout(espera.current)
+    espera.current = window.setTimeout(() => setEstado('parado'), novo === 'copiado' ? 2000 : 4000)
   }
 
   return (
     <button type="button" className="botao botao-azul" onClick={copiar}>
-      <span aria-live="polite">{copiado ? 'Copiado' : rotulo}</span>
+      <span aria-live="polite">
+        {estado === 'copiado' ? 'Copiado' : estado === 'falhou' ? 'Selecione o código acima para copiar' : rotulo}
+      </span>
     </button>
   )
 }
 
-function Relogio({ minutos }: { minutos: number }) {
-  const [restam, setRestam] = useState(minutos * 60)
+function Pix({ pedido }: { pedido: Pedido }) {
+  // Cada código novo tem o seu desenho e os seus 15 minutos
+  const [geracao, setGeracao] = useState(0)
+  const [restam, setRestam] = useState(MINUTOS_DO_PIX * 60)
+  const vencido = restam === 0
+
   useEffect(() => {
-    const tique = window.setInterval(() => setRestam((s) => Math.max(s - 1, 0)), 1000)
+    // Conta pelo relógio, e não pelos tiques: a aba em segundo plano atrasa os tiques
+    const fim = Date.now() + MINUTOS_DO_PIX * 60_000
+    const tique = window.setInterval(() => {
+      const segundos = Math.max(Math.ceil((fim - Date.now()) / 1000), 0)
+      setRestam(segundos)
+      if (segundos === 0) window.clearInterval(tique)
+    }, 1000)
     return () => window.clearInterval(tique)
-  }, [])
+  }, [geracao])
+
+  const semente = geracao ? `${pedido.numero}-${geracao}` : pedido.numero
+  const pix = codigoPix(semente)
   const mm = String(Math.floor(restam / 60)).padStart(2, '0')
   const ss = String(restam % 60).padStart(2, '0')
+
   return (
-    <p className="relogio">
-      {restam > 0 ? (
-        <>
-          Este código vale por <strong>{mm}:{ss}</strong>
-        </>
-      ) : (
-        'O tempo deste código acabou. Gere outro para continuar.'
-      )}
-    </p>
+    <div className="resultado-caixa resultado-pix" data-vencido={vencido ? '' : undefined}>
+      <Qr semente={semente} />
+      <div>
+        <p className="resultado-valor">{formatarPreco(pedido.total)}</p>
+        <p>Já com 5% de desconto. Numa loja de verdade, bastaria apontar a câmera do aplicativo do banco.</p>
+        <p className="relogio">
+          {vencido ? (
+            'O tempo deste código acabou. Gere outro para continuar.'
+          ) : (
+            <>
+              Este código vale por <strong>{mm}:{ss}</strong>
+            </>
+          )}
+        </p>
+        <span className="so-leitor" role="status">
+          {vencido ? 'O tempo do código Pix acabou.' : ''}
+        </span>
+        <p className="codigo" aria-label="Código Pix copia e cola ilustrativo">
+          {pix}
+        </p>
+        {vencido ? (
+          <button
+            type="button"
+            className="botao botao-azul"
+            onClick={() => {
+              setRestam(MINUTOS_DO_PIX * 60)
+              setGeracao((atual) => atual + 1)
+            }}
+          >
+            Gerar outro código
+          </button>
+        ) : (
+          <Copiar texto={pix} rotulo="Copiar código Pix" />
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -209,7 +271,6 @@ function Resultado({ pedido, aoVoltar }: { pedido: Pedido; aoVoltar: () => void 
     titulo.current?.focus()
   }, [])
 
-  const pix = codigoPix(pedido.numero)
   const linha = linhaDoBoleto(pedido.numero, pedido.total)
 
   return (
@@ -234,20 +295,7 @@ function Resultado({ pedido, aoVoltar }: { pedido: Pedido; aoVoltar: () => void 
         </div>
       )}
 
-      {pedido.forma === 'pix' && (
-        <div className="resultado-caixa resultado-pix">
-          <Qr semente={pedido.numero} />
-          <div>
-            <p className="resultado-valor">{formatarPreco(pedido.total)}</p>
-            <p>Já com 5% de desconto. Numa loja de verdade, bastaria apontar a câmera do aplicativo do banco.</p>
-            <Relogio minutos={MINUTOS_DO_PIX} />
-            <p className="codigo" aria-label="Código Pix copia e cola ilustrativo">
-              {pix}
-            </p>
-            <Copiar texto={pix} rotulo="Copiar código Pix" />
-          </div>
-        </div>
-      )}
+      {pedido.forma === 'pix' && <Pix pedido={pedido} />}
 
       {pedido.forma === 'boleto' && (
         <div className="resultado-caixa">
@@ -303,10 +351,24 @@ export function PaginaPagamento() {
   const espera = useRef(0)
   useEffect(() => () => window.clearTimeout(espera.current), [])
 
+  // O resultado é uma entrada própria no histórico: o botão voltar do navegador devolve ao formulário.
+  // Só o número do pedido vai para o histórico; os dados ficam na memória da página e somem ao recarregar.
+  const navegar = useNavigate()
+  const local = useLocation()
+  const noResultado = pedido !== null && (local.state as { pedido?: string } | null)?.pedido === pedido.numero
+  const estavaNoResultado = useRef(false)
+  useEffect(() => {
+    // De volta do resultado, o foco retoma na forma de pagamento, que é o que a pessoa veio trocar
+    if (estavaNoResultado.current && !noResultado) {
+      formulario.current?.querySelector<HTMLElement>('input[name="forma"]:checked')?.focus()
+    }
+    estavaNoResultado.current = noResultado
+  }, [noResultado])
+
   const desconto = forma === 'pix' ? Math.round(carrinho.subtotal * DESCONTO_PIX) : 0
   const total = carrinho.subtotal - desconto
-  // Parcelas sem juros de pelo menos R$ 10, até 10 vezes
-  const maximoDeParcelas = Math.min(10, Math.max(1, Math.floor(total / 1000)))
+  // A mesma regra do catálogo e do carrinho: 10 vezes sem juros a partir de R$ 100
+  const maximoDeParcelas = total >= 10000 ? 10 : 1
   const vezes = Math.min(parcelas, maximoDeParcelas)
 
   const erros = conferir(campos, forma)
@@ -352,10 +414,11 @@ export function PaginaPagamento() {
       setTentou(false)
       setProcessando(false)
       setPedido(novo)
+      navegar('/pagamento', { state: { pedido: novo.numero } })
     }, 1500)
   }
 
-  if (pedido) return <Resultado pedido={pedido} aoVoltar={() => setPedido(null)} />
+  if (pedido && noResultado) return <Resultado pedido={pedido} aoVoltar={() => navegar(-1)} />
 
   if (carrinho.linhas.length === 0) {
     return (
@@ -405,8 +468,8 @@ export function PaginaPagamento() {
               <span className="bloco-numero">1</span> Seus dados
             </legend>
             <div className="grade">
-              <Campo rotulo="Nome completo" autoComplete="name" className="largo" {...ligar('nome')} />
-              <Campo rotulo="E-mail" type="email" inputMode="email" autoComplete="email" {...ligar('email')} />
+              <Campo rotulo="Nome completo" autoComplete="name" maxLength={80} className="largo" {...ligar('nome')} />
+              <Campo rotulo="E-mail" type="email" inputMode="email" autoComplete="email" maxLength={120} {...ligar('email')} />
               <Campo
                 rotulo="Telefone"
                 type="tel"
@@ -438,11 +501,11 @@ export function PaginaPagamento() {
                 placeholder="00000-000"
                 {...ligar('cep', mascaraCep)}
               />
-              <Campo rotulo="Rua ou quadra" autoComplete="address-line1" className="largo" {...ligar('rua')} />
-              <Campo rotulo="Número" autoComplete="off" {...ligar('numero')} />
-              <Campo rotulo="Complemento (opcional)" autoComplete="address-line2" {...ligar('complemento')} />
-              <Campo rotulo="Bairro" autoComplete="address-level3" {...ligar('bairro')} />
-              <Campo rotulo="Cidade" autoComplete="address-level2" {...ligar('cidade')} />
+              <Campo rotulo="Rua ou quadra" autoComplete="address-line1" maxLength={100} className="largo" {...ligar('rua')} />
+              <Campo rotulo="Número" autoComplete="off" maxLength={10} {...ligar('numero')} />
+              <Campo rotulo="Complemento (opcional)" autoComplete="address-line2" maxLength={60} {...ligar('complemento')} />
+              <Campo rotulo="Bairro" autoComplete="address-level3" maxLength={60} {...ligar('bairro')} />
+              <Campo rotulo="Cidade" autoComplete="address-level2" maxLength={60} {...ligar('cidade')} />
               <div className="campo">
                 <label htmlFor="campo-uf">Estado</label>
                 <select
@@ -520,6 +583,7 @@ export function PaginaPagamento() {
                     rotulo="Nome no cartão"
                     autoComplete="off"
                     autoCapitalize="characters"
+                    maxLength={40}
                     className="largo"
                     {...ligar('cartaoNome')}
                   />
@@ -536,7 +600,7 @@ export function PaginaPagamento() {
                     autoComplete="off"
                     placeholder={bandeira === 'American Express' ? '0000' : '000'}
                     dica="Os números do verso."
-                    {...ligar('cartaoCvv', (texto) => soDigitos(texto).slice(0, 4))}
+                    {...ligar('cartaoCvv', (texto) => soDigitos(texto).slice(0, bandeira && bandeira !== 'American Express' ? 3 : 4))}
                   />
                   <div className="campo largo">
                     <label htmlFor="campo-parcelas">Parcelas</label>

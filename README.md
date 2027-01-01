@@ -8,7 +8,7 @@ No ar em https://italosoousa.github.io/ampera/
 
 - **Casa em 3D** na página inicial: ligue os disjuntores do quadro e veja os fios correrem até as lâmpadas, os interruptores e as tomadas de cada um dos cinco circuitos.
 - **Catálogo** com doze produtos, cada um com o seu modelo 3D, filtro por categoria e página própria com ficha técnica.
-- **Carrinho simulado**, guardado no navegador, com frete, parcelamento e pedido de demonstração. Nenhum pagamento é feito.
+- **Carrinho simulado**, guardado no navegador, e **página de pagamento de demonstração** com cartão, Pix e boleto. Nenhum pagamento é feito e nenhum dado sai do navegador.
 - Kits prontos por circuito, depoimentos, dúvidas frequentes e as demais seções de uma loja.
 
 Os produtos, os preços, o endereço, os telefones, os depoimentos e os pedidos não são reais.

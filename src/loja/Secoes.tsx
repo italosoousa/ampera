@@ -37,9 +37,9 @@ function Icone({ nome }: { nome: 'frete' | 'cartao' | 'loja' | 'troca' }) {
 }
 
 const VANTAGENS = [
-  { icone: 'frete', titulo: 'Frete grátis', texto: 'Em compras acima de R$ 299 para todo o Sudeste.' },
+  { icone: 'frete', titulo: 'Entrega em 2 dias úteis', texto: 'O pedido é separado assim que o pagamento é confirmado.' },
   { icone: 'cartao', titulo: '10x sem juros', texto: 'No cartão, ou 5% de desconto pagando no Pix.' },
-  { icone: 'loja', titulo: 'Retire em 2 horas', texto: 'Compre no site e busque no balcão da loja.' },
+  { icone: 'loja', titulo: 'Balcão na Vila Faraday', texto: 'De segunda a sábado, para tirar dúvida com quem entende.' },
   { icone: 'troca', titulo: 'Troca em 30 dias', texto: 'Sobrou material fechado? A gente recebe de volta.' },
 ] as const
 
@@ -305,8 +305,8 @@ export function Numeros() {
 
 const PASSOS = [
   { titulo: 'Escolha o material', texto: 'Pelo catálogo, por um kit pronto ou clicando nos pontos da casa em 3D.' },
-  { titulo: 'Feche o pedido', texto: 'Confira o carrinho, escolha entrega ou retirada e pague como preferir.' },
-  { titulo: 'Receba ou retire', texto: 'Entrega em até 2 dias úteis na Grande São Paulo, ou retirada em 2 horas.' },
+  { titulo: 'Feche o pedido', texto: 'Confira o carrinho, informe o endereço e pague com cartão, Pix ou boleto.' },
+  { titulo: 'Receba na obra', texto: 'Entrega em até 2 dias úteis, com nota fiscal em todo pedido.' },
 ]
 
 export function ComoComprar() {
@@ -426,7 +426,7 @@ const DUVIDAS = [
   {
     pergunta: 'Vocês entregam fora de São Paulo?',
     resposta:
-      'Sim. Entregamos em todo o Brasil pelos Correios e por transportadora. O frete é grátis acima de R$ 299 para o Sudeste, e o prazo aparece no carrinho antes de fechar o pedido.',
+      'Sim. Entregamos em todo o Brasil pelos Correios e por transportadora. O endereço é informado na página de pagamento, e o prazo aparece ali, antes de fechar o pedido.',
   },
   {
     pergunta: 'Posso devolver o que sobrar da obra?',

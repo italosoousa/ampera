@@ -125,8 +125,8 @@ function Detalhes({ produto }: { produto: Produto }) {
               <span className="detalhes-unidade">por {produto.unidade}</span>
             </p>
             <p className="detalhes-condicoes">
-              {parcelamento(produto.preco) ?? 'À vista no cartão'}, ou 5% de desconto no Pix. Retire em 2 horas na
-              loja.
+              {parcelamento(produto.preco) ?? 'À vista no cartão'}, ou 5% de desconto no Pix. Entrega em até 2 dias
+              úteis.
             </p>
 
             <div className="detalhes-acoes">

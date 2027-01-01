@@ -119,10 +119,49 @@ const observadorDeTamanho = new ResizeObserver((entradas) => {
   pedirQuadro()
 })
 
+/* Sem WebGL não há modelo 3D. Para o quadro do produto não ficar vazio, entra um desenho simples
+   de traço, um por tipo de produto, numa grade de 24 por 24. */
+const TRACOS: Record<Modelo['tipo'], string> = {
+  cabo: 'M11 3a8 8 0 100 16 8 8 0 000-16zM11 6a5 5 0 100 10 5 5 0 000-10zM11 9a2 2 0 100 4 2 2 0 000-4zM19 11v10',
+  eletroduto: 'M3 8h18v8H3zM7 8v8M11 8v8M15 8v8M19 8v8',
+  tomada:
+    'M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zM12 6.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM9 11.5v1M15 11.5v1M12 13v1',
+  interruptor: 'M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zM9.5 7h5v10h-5zM9.5 12h5',
+  disjuntor: 'M7 3h10v18H7zM10 10h4v5h-4zM10 6.5h4M10 18h4',
+  dr: 'M4 3h16v18H4zM7 10h4v5H7zM7 6.5h4M16 7a1.5 1.5 0 100 3 1.5 1.5 0 000-3zM14.5 15h3',
+  quadro: 'M3 4h18v16H3zM6 9h12v6H6zM9 9v6M12 9v6M15 9v6',
+  lampada: 'M12 3a6 6 0 00-3.5 10.9V16h7v-2.1A6 6 0 0012 3zM9.5 18.5h5M10.5 21h3',
+}
+
+function desenharTraco(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, tipo: Modelo['tipo']) {
+  const { width, height } = canvas
+  if (width === 0 || height === 0) return
+  const lado = Math.min(width, height) * 0.42
+  ctx.setTransform(lado / 24, 0, 0, lado / 24, (width - lado) / 2, (height - lado) / 2)
+  ctx.clearRect(-24, -24, 72, 72)
+  ctx.strokeStyle = 'rgba(14, 27, 77, 0.55)'
+  ctx.lineWidth = 1.4
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  ctx.stroke(new Path2D(TRACOS[tipo]))
+}
+
+function colocarTraco(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, tipo: Modelo['tipo']): ItemDaVitrine {
+  const observador = new ResizeObserver(([entrada]) => {
+    const densidade = Math.min(window.devicePixelRatio, 2)
+    canvas.width = Math.round(entrada.contentRect.width * densidade)
+    canvas.height = Math.round(entrada.contentRect.height * densidade)
+    desenharTraco(canvas, ctx, tipo)
+  })
+  observador.observe(canvas)
+  return { girarPara: () => {}, remover: () => observador.disconnect() }
+}
+
 export function colocarNaVitrine(canvas: HTMLCanvasElement, modelo: Modelo, anguloInicial = 0): ItemDaVitrine {
   if (palco === undefined) palco = criarPalco()
   const ctx = canvas.getContext('2d')
-  if (!palco || !ctx) return { girarPara: () => {}, remover: () => {} }
+  if (!ctx) return { girarPara: () => {}, remover: () => {} }
+  if (!palco) return colocarTraco(canvas, ctx, modelo.tipo)
 
   const item: Item = {
     canvas,

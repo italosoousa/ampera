@@ -77,7 +77,7 @@ export function Cabecalho() {
   return (
     <>
       <p className="promo">
-        <strong>Frete grátis</strong> acima de R$ 299 <span>e 10x sem juros no cartão</span>
+        <strong>10x sem juros</strong> no cartão <span>ou 5% de desconto no Pix</span>
       </p>
       <header className="cabecalho" ref={cabecalho} data-menu={menuAberto ? 'aberto' : undefined}>
       <Link className="cabecalho-inicio" to="/" aria-label="Ampera, página inicial">
