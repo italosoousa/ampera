@@ -1,9 +1,12 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { carregarGlb } from '../glb.ts'
 import type { Modelo } from './produtos.ts'
 
-/* Cada produto é montado por código, com formas simples.
-   O modelo sai centralizado e com o maior lado medindo TAMANHO, pronto para a vitrine. */
+/* Os produtos vêm de um modelo feito no Blender (public/modelos/produtos.glb), que chega depois da
+   página. Os rolos de cabo mudam de cor e de bitola e por isso são desenhados aqui, por código. As
+   versões antigas dos outros produtos, de formas simples, ficam de reserva para quando o arquivo não
+   carrega. De um jeito ou de outro, o modelo sai centralizado e com o maior lado medindo TAMANHO. */
 
 const TAMANHO = 1.7
 
@@ -107,25 +110,105 @@ function rolo(opcoes: {
   return { grupo, raioExterno: raioInterno + (voltas - 1) * passo + r, topo: ((camadas - 1) / 2) * passo }
 }
 
+/** O caminho do fio num rolo: sobe dando voltas, passa para a camada de fora e desce, como numa bobina. */
+class Enrolado extends THREE.Curve<THREE.Vector3> {
+  raioInterno: number
+  passo: number
+  voltas: number
+  camadas: number
+
+  constructor(raioInterno: number, passo: number, voltas: number, camadas: number) {
+    super()
+    this.raioInterno = raioInterno
+    this.passo = passo
+    this.voltas = voltas
+    this.camadas = camadas
+  }
+
+  override getPoint(t: number, alvo = new THREE.Vector3()): THREE.Vector3 {
+    const total = t * this.voltas * this.camadas
+    const camada = Math.min(this.camadas - 1, Math.floor(total / this.voltas))
+    const naCamada = total - camada * this.voltas
+    // No último quarto de volta o fio escorrega para a camada seguinte
+    const troca = camada < this.camadas - 1 ? THREE.MathUtils.smoothstep(naCamada, this.voltas - 0.25, this.voltas) : 0
+    const raio = this.raioInterno + (camada + troca) * this.passo * 0.92
+    const subida = camada % 2 === 1 ? naCamada : this.voltas - naCamada
+    const angulo = total * Math.PI * 2
+    return alvo.set(Math.cos(angulo) * raio, (subida - this.voltas / 2) * this.passo, Math.sin(angulo) * raio)
+  }
+}
+
 function criarCabo(cor: string, bitola: number): THREE.Group {
   const r = 0.03 + Math.sqrt(bitola) * 0.02
-  const material = plastico(cor, 0.42)
-  const { grupo, raioExterno, topo } = rolo({ raioDoFio: r, raioInterno: 0.42, voltas: 4, camadas: 5, material })
+  const material = plastico(cor, 0.38)
+  const grupo = new THREE.Group()
+  const passo = r * 2.02
+  const voltas = 5
+  const camadas = 4
+  const raioInterno = 0.42
 
-  // A ponta solta, desencapada, mostra o cobre
+  const caminho = new Enrolado(raioInterno, passo, voltas, camadas)
+  grupo.add(new THREE.Mesh(new THREE.TubeGeometry(caminho, voltas * camadas * 44, r, 9), material))
+  const raioDeFora = raioInterno + (camadas - 1) * passo * 0.92
+  const topo = (voltas / 2) * passo
+
+  // A ponta solta sai do fim da última volta
   const curva = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(raioExterno - r, topo, 0),
-    new THREE.Vector3(raioExterno + 0.02, topo + 0.05, 0.22),
-    new THREE.Vector3(raioExterno + 0.2, topo + 0.03, 0.42),
-    new THREE.Vector3(raioExterno + 0.42, topo + 0.0, 0.5),
+    new THREE.Vector3(raioDeFora, topo, 0),
+    new THREE.Vector3(raioDeFora + 0.03, topo + 0.03, 0.22),
+    new THREE.Vector3(raioDeFora + 0.2, topo + 0.03, 0.42),
+    new THREE.Vector3(raioDeFora + 0.42, topo, 0.5),
   ])
-  grupo.add(new THREE.Mesh(new THREE.TubeGeometry(curva, 24, r, 10), material))
+  grupo.add(new THREE.Mesh(new THREE.TubeGeometry(curva, 24, r, 9), material))
+
+  // Desencapada, a ponta mostra os fios de cobre torcidos
   const fim = curva.getPoint(1)
   const direcao = curva.getTangent(1)
-  const ponta = malha(new THREE.CylinderGeometry(r * 0.6, r * 0.6, 0.16, 12), COBRE)
-  ponta.position.copy(fim).addScaledVector(direcao, 0.08)
+  const ponta = new THREE.Group()
+  ponta.position.copy(fim)
   ponta.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direcao)
+  ponta.add(malha(new THREE.CylinderGeometry(r, r * 0.9, r * 0.5, 12), material, 0, r * 0.1, 0))
+  const fio = new THREE.CylinderGeometry(r * 0.2, r * 0.2, 0.17, 6)
+  ponta.add(malha(fio, COBRE, 0, 0.085, 0))
+  for (let i = 0; i < 6; i++) {
+    const angulo = (i * Math.PI) / 3
+    const condutor = malha(fio, COBRE, Math.cos(angulo) * r * 0.4, 0.085, Math.sin(angulo) * r * 0.4)
+    // Uma leve torção, como o cabo flexível de verdade
+    condutor.rotation.set(Math.cos(angulo) * 0.12, 0, -Math.sin(angulo) * 0.12)
+    ponta.add(condutor)
+  }
   grupo.add(ponta)
+
+  // Fitas que seguram o rolo
+  const meio = (raioInterno + raioDeFora) / 2
+  const meiaLargura = (raioDeFora - raioInterno) / 2 + r * 1.25
+  const meiaAltura = topo + r * 1.25
+  const canto = r * 1.1
+  const contorno = new THREE.Shape()
+    .moveTo(-meiaLargura + canto, -meiaAltura)
+    .lineTo(meiaLargura - canto, -meiaAltura)
+    .quadraticCurveTo(meiaLargura, -meiaAltura, meiaLargura, -meiaAltura + canto)
+    .lineTo(meiaLargura, meiaAltura - canto)
+    .quadraticCurveTo(meiaLargura, meiaAltura, meiaLargura - canto, meiaAltura)
+    .lineTo(-meiaLargura + canto, meiaAltura)
+    .quadraticCurveTo(-meiaLargura, meiaAltura, -meiaLargura, meiaAltura - canto)
+    .lineTo(-meiaLargura, -meiaAltura + canto)
+    .quadraticCurveTo(-meiaLargura, -meiaAltura, -meiaLargura + canto, -meiaAltura)
+  const miolo = new THREE.Path(
+    contorno.getPoints(6).map((ponto) => {
+      const fator = 1 - 0.014 / Math.max(Math.abs(ponto.x), Math.abs(ponto.y))
+      return new THREE.Vector2(ponto.x * fator, ponto.y * fator)
+    }),
+  )
+  contorno.holes.push(miolo)
+  const fita = new THREE.ExtrudeGeometry(contorno, { depth: 0.07, bevelEnabled: false, curveSegments: 6 })
+  fita.translate(meio, 0, -0.035)
+  const materialDaFita = plastico(0xf4f6f9, 0.6)
+  for (let i = 0; i < 3; i++) {
+    const laco = new THREE.Mesh(fita, materialDaFita)
+    laco.rotation.y = (i * Math.PI * 2) / 3 + 1.3
+    grupo.add(laco)
+  }
 
   grupo.rotation.x = 0.5
   return grupo
@@ -292,36 +375,120 @@ function criarLampada(): THREE.Group {
   return grupo
 }
 
-export function criarModelo(modelo: Modelo): THREE.Group {
-  let peca: THREE.Group
+function criarPorCodigo(modelo: Modelo): THREE.Group {
   switch (modelo.tipo) {
     case 'cabo':
-      peca = criarCabo(modelo.cor, modelo.bitola)
-      break
+      return criarCabo(modelo.cor, modelo.bitola)
     case 'eletroduto':
-      peca = criarEletroduto()
-      break
+      return criarEletroduto()
     case 'tomada':
-      peca = criarTomada(modelo.modulos, modelo.corrente)
-      break
+      return criarTomada(modelo.modulos, modelo.corrente)
     case 'interruptor':
-      peca = criarInterruptor(modelo.teclas)
-      break
+      return criarInterruptor(modelo.teclas)
     case 'disjuntor':
-      peca = criarDisjuntor(modelo.polos, modelo.rotulo)
-      break
+      return criarDisjuntor(modelo.polos, modelo.rotulo)
     case 'dr':
-      peca = criarDisjuntor(2, modelo.rotulo, { dr: true })
-      break
+      return criarDisjuntor(2, modelo.rotulo, { dr: true })
     case 'quadro':
-      peca = criarQuadro(modelo.modulos)
-      break
+      return criarQuadro(modelo.modulos)
     case 'lampada':
-      peca = criarLampada()
-      break
+      return criarLampada()
   }
+}
 
-  return finalizar(peca)
+// ---------- Modelos do arquivo ----------
+
+/** Nome do nó deste produto em produtos.glb (ver scripts/modelos/produtos.py). Sem nome, é feito por código. */
+function nomeNoArquivo(modelo: Modelo): string | null {
+  switch (modelo.tipo) {
+    case 'cabo':
+      return null
+    case 'eletroduto':
+      return 'eletroduto'
+    case 'tomada':
+      return `tomada_${modelo.modulos}_${modelo.corrente}`
+    case 'interruptor':
+      return `interruptor_${modelo.teclas}`
+    case 'disjuntor':
+      return `disjuntor_${modelo.polos}`
+    case 'dr':
+      return 'dr'
+    case 'quadro':
+      return `quadro_${modelo.modulos}`
+    case 'lampada':
+      return 'lampada'
+  }
+}
+
+/** O arquivo aberto; `null` se não carregou; `undefined` enquanto ainda não chegou. */
+let arquivo: THREE.Object3D | null | undefined
+let pedido: Promise<THREE.Object3D | null> | undefined
+
+function pedirArquivo(): Promise<THREE.Object3D | null> {
+  pedido ??= carregarGlb('produtos').then(
+    (gltf) => {
+      // A geometria e os materiais são os mesmos em todas as cópias: não saem da memória com elas
+      gltf.scene.traverse((objeto) => {
+        if (!(objeto instanceof THREE.Mesh)) return
+        objeto.geometry.userData.compartilhado = true
+        ;(objeto.material as THREE.Material).userData.compartilhado = true
+      })
+      arquivo = gltf.scene
+      return arquivo
+    },
+    () => {
+      arquivo = null
+      return null
+    },
+  )
+  return pedido
+}
+
+function criarDoArquivo(raiz: THREE.Object3D, modelo: Modelo): THREE.Group | null {
+  const nome = nomeNoArquivo(modelo)
+  const molde = nome ? raiz.getObjectByName(nome) : undefined
+  if (!molde) return null
+  const peca = new THREE.Group()
+  const copia = molde.clone()
+  copia.position.set(0, 0, 0)
+  peca.add(copia)
+
+  // A inscrição do disjuntor muda de um produto para outro: é escrita aqui, em cima do modelo
+  if (modelo.tipo === 'disjuntor' || modelo.tipo === 'dr') {
+    const largura = 0.36 * (modelo.tipo === 'dr' ? 2 : modelo.polos)
+    const inscricao = etiqueta(modelo.rotulo, largura * 0.86, 0.17)
+    inscricao.position.set(0, -0.25, 0.732)
+    peca.add(inscricao)
+    if (modelo.tipo === 'dr') {
+      const teste = etiqueta('T', 0.09, 0.09)
+      teste.position.set(largura * 0.24, 0.3, 0.777)
+      peca.add(teste)
+    }
+  }
+  return peca
+}
+
+/**
+ * Monta o modelo de um produto. Se o arquivo dos modelos ainda não chegou, o grupo volta vazio e é
+ * preenchido quando ele chegar; `aoTrocar` avisa quem desenha sob demanda.
+ */
+export function criarModelo(modelo: Modelo, aoTrocar?: () => void): THREE.Group {
+  const casca = new THREE.Group()
+  const preencher = (raiz: THREE.Object3D | null) => {
+    if (casca.userData.descartado) return
+    casca.add(finalizar((raiz && criarDoArquivo(raiz, modelo)) ?? criarPorCodigo(modelo)))
+  }
+  if (nomeNoArquivo(modelo) === null) {
+    casca.add(finalizar(criarPorCodigo(modelo)))
+  } else if (arquivo !== undefined) {
+    preencher(arquivo)
+  } else {
+    void pedirArquivo().then((raiz) => {
+      preencher(raiz)
+      aoTrocar?.()
+    })
+  }
+  return casca
 }
 
 /** Centraliza, ajusta a escala e apoia a peça no chão, para todas ocuparem o mesmo espaço. */
@@ -349,18 +516,39 @@ export function criarCorteDoCabo(cor: string, bitola: number): THREE.Group {
   const aneis = bitola >= 6 ? 4 : bitola >= 2.5 ? 3 : 2
   const raioDoFio = raioDoCobre / (2 * aneis + 1)
 
-  const isolacao = malha(new THREE.CylinderGeometry(1, 1, 3.2, 48), plastico(cor, 0.42), -0.9, 0, 0)
-  isolacao.rotation.z = Math.PI / 2
+  // Isolação: um tubo de verdade, com a borda do corte arredondada e o cobre saindo de dentro
+  const miolo = raioDoCobre + 0.012
+  const perfil = [
+    [miolo, 0.58],
+    [miolo, 0.7],
+    [0.93, 0.7],
+    [0.985, 0.675],
+    [1, 0.62],
+    [1, -2.5],
+    [0, -2.5],
+  ].map(([x, y]) => new THREE.Vector2(x, y))
+  const isolacao = malha(new THREE.LatheGeometry(perfil, 56), plastico(cor, 0.38))
+  isolacao.rotation.z = -Math.PI / 2
   grupo.add(isolacao)
 
-  const fio = new THREE.CylinderGeometry(raioDoFio * 0.98, raioDoFio * 0.98, 1.5, 10)
+  // Cada fio tem a ponta levemente chanfrada, como sai do alicate
+  const rf = raioDoFio * 0.97
+  const fio = new THREE.LatheGeometry(
+    [
+      [0, 0.75],
+      [rf * 0.78, 0.75],
+      [rf, 0.75 - rf * 0.3],
+      [rf, -0.75],
+    ].map(([x, y]) => new THREE.Vector2(x, y)),
+    12,
+  )
   for (let q = -aneis; q <= aneis; q++) {
     for (let r = -aneis; r <= aneis; r++) {
       if (Math.abs(q + r) > aneis) continue
       const y = (q + r / 2) * 2 * raioDoFio
       const z = r * Math.sqrt(3) * raioDoFio
       const condutor = malha(fio, COBRE, 1.4, y, z)
-      condutor.rotation.z = Math.PI / 2
+      condutor.rotation.z = -Math.PI / 2
       grupo.add(condutor)
     }
   }
@@ -372,13 +560,14 @@ export function criarCorteDoCabo(cor: string, bitola: number): THREE.Group {
 
 /** Libera a memória de vídeo de um modelo que saiu de cena. */
 export function descartarModelo(modelo: THREE.Object3D): void {
+  modelo.userData.descartado = true
   modelo.traverse((objeto) => {
     if (!(objeto instanceof THREE.Mesh)) return
-    objeto.geometry.dispose()
+    if (!objeto.geometry.userData.compartilhado) objeto.geometry.dispose()
     const materiais: THREE.Material[] = Array.isArray(objeto.material) ? objeto.material : [objeto.material]
     for (const material of materiais) {
-      // COBRE e METAL são compartilhados entre os modelos
-      if (material === COBRE || material === METAL) continue
+      // COBRE e METAL, e os materiais do arquivo, são compartilhados entre os modelos
+      if (material === COBRE || material === METAL || material.userData.compartilhado) continue
       if (material instanceof THREE.MeshBasicMaterial) material.map?.dispose()
       material.dispose()
     }

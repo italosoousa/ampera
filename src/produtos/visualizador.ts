@@ -15,7 +15,7 @@ export function criarVisualizador(canvas: HTMLCanvasElement, menosMovimento: boo
   renderizador.setPixelRatio(Math.min(window.devicePixelRatio, 2))
 
   const cena = new THREE.Scene()
-  montarPalco(cena)
+  montarPalco(cena, renderizador)
   const camera = criarCameraDoPalco()
 
   const controles = new OrbitControls(camera, canvas)
@@ -91,6 +91,7 @@ export function criarVisualizador(canvas: HTMLCanvasElement, menosMovimento: boo
       controles.removeEventListener('start', pararDeGirar)
       controles.dispose()
       if (atual) descartarModelo(atual)
+      cena.environment?.dispose()
       renderizador.dispose()
     },
   }

@@ -41,7 +41,7 @@ function criarPalco(): Palco | null {
     const cena = new THREE.Scene()
     const camera = criarCameraDoPalco()
     camera.lookAt(ALVO_DO_PALCO)
-    montarPalco(cena)
+    montarPalco(cena, renderizador)
     return { renderizador, cena, camera }
   } catch {
     return null
@@ -166,7 +166,11 @@ export function colocarNaVitrine(canvas: HTMLCanvasElement, modelo: Modelo, angu
   const item: Item = {
     canvas,
     ctx,
-    modelo: criarModelo(modelo),
+    // O modelo pode chegar depois da página: quando chega, o cartão é desenhado de novo
+    modelo: criarModelo(modelo, () => {
+      item.sujo = true
+      pedirQuadro()
+    }),
     alvo: anguloInicial,
     atual: anguloInicial,
     naTela: false,

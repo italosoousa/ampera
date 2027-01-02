@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { CHAO } from './modelos.ts'
 
 /* Luz, câmera e sombra usadas tanto na vitrine do catálogo quanto no visualizador da página do produto,
@@ -12,8 +13,16 @@ export function criarCameraDoPalco(): THREE.PerspectiveCamera {
   return camera
 }
 
-export function montarPalco(cena: THREE.Scene): void {
-  cena.add(new THREE.HemisphereLight(0xffffff, 0xb9c6d4, 1.35))
+export function montarPalco(cena: THREE.Scene, renderizador: THREE.WebGLRenderer): void {
+  // Um estúdio em volta do produto: é o que o metal e o plástico liso refletem
+  const gerador = new THREE.PMREMGenerator(renderizador)
+  const estudio = new RoomEnvironment()
+  cena.environment = gerador.fromScene(estudio, 0.04).texture
+  cena.environmentIntensity = 0.32
+  estudio.dispose()
+  gerador.dispose()
+
+  cena.add(new THREE.HemisphereLight(0xffffff, 0xb9c6d4, 0.7))
   const principal = new THREE.DirectionalLight(0xffffff, 2.1)
   principal.position.set(3, 5, 4)
   const contra = new THREE.DirectionalLight(0xffffff, 0.7)

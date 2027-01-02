@@ -15,7 +15,7 @@ Os produtos, os preços, o endereço, os telefones, os depoimentos e os pedidos 
 
 ## Como foi feito
 
-React 19, TypeScript e Vite. Os modelos 3D são montados por código com Three.js, sem arquivos de modelo, e as animações usam GSAP. As fotos da seção "Da prateleira para a obra" vêm do Unsplash, com crédito ao lado de cada uma.
+React 19, TypeScript e Vite. Os modelos 3D da casa e dos produtos são feitos no Blender, por scripts em `scripts/`, e chegam ao site como dois arquivos GLB em `public/modelos/`, carregados depois da página com Three.js. Os fios dos circuitos e os rolos de cabo, que mudam de cor e de bitola, continuam desenhados por código, e a versão antiga dos modelos, toda por código, fica de reserva se os arquivos não carregarem. As animações usam GSAP. As fotos da seção "Da prateleira para a obra" vêm do Unsplash, com crédito ao lado de cada uma.
 
 ## Rodar no computador
 
@@ -24,6 +24,7 @@ pnpm install
 pnpm dev      # abre o site em modo de desenvolvimento
 pnpm build    # confere os tipos e gera a pasta dist
 pnpm lint     # oxlint
+pnpm modelos  # refaz os arquivos de public/modelos (precisa do Blender 5 no PATH)
 ```
 
 A publicação no GitHub Pages é automática a cada push na `main` (`.github/workflows/pages.yml`), com o site servido em `/ampera/`.
